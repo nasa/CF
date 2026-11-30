@@ -33,7 +33,7 @@
  */
 
 #define CF_MAJOR_VERSION 7
-#define CF_MINOR_VERSION 0
+#define CF_MINOR_VERSION 1
 #define CF_REVISION      2
 
 /**\}*/
