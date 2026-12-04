@@ -34,7 +34,7 @@
     <DataTypeSet>
 
      <IntegerDataType name="EntityId" shortDescription="CFDP Entity ID logical value">
-       <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+       <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
      </IntegerDataType>
 
      <IntegerDataType name="TransactionSeq" shortDescription="transaction sequence number size">
@@ -53,7 +53,7 @@
  @par Limits
          Must be one of uint8, uint16, uint32, uint64.
           </LongDescription>
-       <IntegerDataEncoding sizeInBits="32" encoding="unsigned" />
+       <IntegerDataEncoding sizeInBits="32" encoding="unsigned"  byteOrder="${CFE_MISSION/DATA_BYTE_ORDER}" />
      </IntegerDataType>
 
      <EnumeratedDataType name="EnableFlag" shortDescription="Enable/Disable logical value">
