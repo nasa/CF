@@ -392,7 +392,7 @@ CFE_Status_t CF_CFDP_R_SendNak(CF_Transaction_t *txn)
 void CF_CFDP_R_Init(CF_Transaction_t *txn)
 {
     int32         ret;
-    char          TempName[CFE_MISSION_MAX_FILE_LEN];
+    char          TempName[CFE_MISSION_MAX_PATH_LEN];
     CF_Channel_t *chan = CF_GetChannelFromTxn(txn);
 
     /* set default FIN status */
