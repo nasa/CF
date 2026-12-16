@@ -22,8 +22,8 @@
  *  Define CF Performance IDs
  */
 
-#ifndef CF_PERFIDS_H
-#define CF_PERFIDS_H
+#ifndef DEFAULT_CF_PERFIDS_H
+#define DEFAULT_CF_PERFIDS_H
 
 /**
  * \defgroup cfscfmissioncfg CFS CFDP Mission Configuration
@@ -46,4 +46,4 @@
 
 /**\}*/
 
-#endif /* !CF_PERFIDS_H */
+#endif
