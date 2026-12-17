@@ -20,6 +20,7 @@ set(CF_MISSION_CONFIG_FILE_LIST
   cf_msgdefs.h
   cf_msg.h
   cf_msgstruct.h
+  cf_perfids.h
   cf_tbldefs.h
   cf_tbl.h
   cf_tblstruct.h
