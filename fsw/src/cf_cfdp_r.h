@@ -292,6 +292,25 @@ void CF_CFDP_R_SubstateRecvMd(CF_Transaction_t *txn, CF_Logical_PduBuffer_t *ph)
 void CF_CFDP_R_CheckState(CF_Transaction_t *txn);
 
 /************************************************************************/
+/** @brief Check that a received destination path is within the receive directory
+ *
+ * Confines the destination filename from a received Metadata PDU to the
+ * channel's configured receive directory (rx_dir). When rx_dir is empty the
+ * check is disabled and the destination is accepted, preserving the default
+ * behavior. When rx_dir is set, the destination must be under it and must not
+ * contain a ".." path component.
+ *
+ * @par Assumptions, External Events, and Notes:
+ *       rx_dir and dst must not be NULL.
+ *
+ * @returns true if the destination is allowed, false if it must be rejected.
+ *
+ * @param rx_dir Configured receive directory for the channel (may be empty)
+ * @param dst    Destination filename from the received Metadata PDU
+ */
+bool CF_CFDP_R_DestIsConfined(const char *rx_dir, const char *dst);
+
+/************************************************************************/
 /** @brief Remove/Move file after transaction
  *
  * Determines disposition of local file after file transfer completion.

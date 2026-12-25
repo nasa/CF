@@ -176,6 +176,7 @@
          <Entry type="BASE_TYPES/ApiName" name="sem_name" shortDescription="name of throttling semaphore in TO" />
          <Entry type="EnableFlag" name="dequeue_enabled" shortDescription="if 1, then the channel will make pending transactions active" />
          <Entry type="BASE_TYPES/PathName"  name="move_dir" shortDescription="Move directory if not empty" />
+         <Entry type="BASE_TYPES/PathName"  name="rx_dir" shortDescription="If not empty, confine received files to this directory" />
        </EntryList>
      </ContainerDataType>
 

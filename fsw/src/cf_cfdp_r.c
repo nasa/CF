@@ -690,6 +690,65 @@ void CF_CFDP_R2_Recv(CF_Transaction_t *txn, CF_Logical_PduBuffer_t *ph)
 /*----------------------------------------------------------------
  *
  * Application-scope internal function
+ * See description in cf_cfdp_r.h for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+bool CF_CFDP_R_DestIsConfined(const char *rx_dir, const char *dst)
+{
+    const char *component;
+    size_t      rx_len;
+    bool        confined;
+
+    /* An empty rx_dir disables confinement, preserving the default behavior */
+    if (rx_dir[0] == '\0')
+    {
+        confined = true;
+    }
+    else
+    {
+        confined = true;
+
+        /* Reject any parent-directory ("..") path component */
+        component = dst;
+        while (component != NULL)
+        {
+            if (component[0] == '.' && component[1] == '.' && (component[2] == '\0' || component[2] == '/'))
+            {
+                confined = false;
+                break;
+            }
+
+            component = strchr(component, '/');
+            if (component != NULL)
+            {
+                ++component;
+            }
+        }
+
+        /* Require the destination to be under the configured receive directory */
+        if (confined)
+        {
+            rx_len = strlen(rx_dir);
+
+            /* Ignore a single trailing slash on the configured directory */
+            if (rx_len > 0 && rx_dir[rx_len - 1] == '/')
+            {
+                --rx_len;
+            }
+
+            if (strncmp(dst, rx_dir, rx_len) != 0 || dst[rx_len] != '/')
+            {
+                confined = false;
+            }
+        }
+    }
+
+    return confined;
+}
+
+/*----------------------------------------------------------------
+ *
+ * Application-scope internal function
  * See description in cf_cfdp.h for argument/return detail
  *
  *-----------------------------------------------------------------*/
@@ -701,10 +760,11 @@ void CF_CFDP_R_HandleFileRetention(CF_Transaction_t *txn)
      *     location under the indicated name.
      *   - If the file transfer is unsuccessful then the temp file is deleted.
      */
-    char        TempName[CFE_MISSION_MAX_PATH_LEN];
-    const char *SubjectFile;
-    const char *MoveDest;
-    int32       OsStatus;
+    char          TempName[CFE_MISSION_MAX_PATH_LEN];
+    const char   *SubjectFile;
+    const char   *MoveDest;
+    int32         OsStatus;
+    CF_Channel_t *chan = CF_GetChannelFromTxn(txn);
 
     CF_CFDP_FinFileStatus_t   PendingFs;
     CF_CFDP_FinDeliveryCode_t PendingDc;
@@ -756,6 +816,19 @@ void CF_CFDP_R_HandleFileRetention(CF_Transaction_t *txn)
         {
             /* mark it with checksum failure (this will not overwrite an existing error status) */
             CF_CFDP_SetTxnStatus(txn, CF_TxnStatus_FILE_CHECKSUM_FAILURE);
+        }
+        else if (!CF_CFDP_R_DestIsConfined(chan->config.rx_dir, MoveDest))
+        {
+            /* the file was good but its destination is outside the configured receive directory */
+            CF_CFDP_SetTxnStatus(txn, CF_TxnStatus_FILESTORE_REJECTION);
+
+            CFE_EVS_SendEvent(CF_CFDP_R_DEST_CONFINE_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "CF R%d(%lu:%lu): destination %s is outside the configured receive directory",
+                              CF_CFDP_GetPrintClass(txn),
+                              (unsigned long)txn->history->src_eid,
+                              (unsigned long)txn->history->seq_num,
+                              MoveDest);
         }
         else
         {

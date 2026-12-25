@@ -860,6 +860,31 @@ void Test_CF_CFDP_R_SubstateRecvMd(void)
     UtAssert_BOOL_FALSE(txn->flags.rx.md_recv);
 }
 
+void Test_CF_CFDP_R_DestIsConfined(void)
+{
+    /*
+     * Test Case for:
+     * bool CF_CFDP_R_DestIsConfined(const char *rx_dir, const char *dst)
+     */
+
+    /* empty rx_dir disables confinement, any destination is allowed */
+    UtAssert_BOOL_TRUE(CF_CFDP_R_DestIsConfined("", "/cf/rx/file.dat"));
+    UtAssert_BOOL_TRUE(CF_CFDP_R_DestIsConfined("", "../../etc/passwd"));
+
+    /* destination under the configured directory is allowed */
+    UtAssert_BOOL_TRUE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/rx/file.dat"));
+    UtAssert_BOOL_TRUE(CF_CFDP_R_DestIsConfined("/cf/rx/", "/cf/rx/sub/file.dat"));
+
+    /* destination outside the configured directory is rejected */
+    UtAssert_BOOL_FALSE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/file.dat"));
+    UtAssert_BOOL_FALSE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/rxother/file.dat"));
+    UtAssert_BOOL_FALSE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/rx"));
+
+    /* a ".." path component is rejected even under the configured directory */
+    UtAssert_BOOL_FALSE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/rx/../file.dat"));
+    UtAssert_BOOL_FALSE(CF_CFDP_R_DestIsConfined("/cf/rx", "/cf/rx/../../etc/passwd"));
+}
+
 void Test_CF_CFDP_R_HandleFileRetention(void)
 {
     /*
@@ -930,6 +955,22 @@ void Test_CF_CFDP_R_HandleFileRetention(void)
     UtAssert_UINT8_EQ(txn->state_data.fin_fs, CF_CFDP_FinFileStatus_DISCARDED_FILESTORE);
     UtAssert_UINT8_EQ(txn->state_data.fin_dc, CF_CFDP_FinDeliveryCode_COMPLETE);
     UT_CF_AssertEventID(CF_CFDP_R_NOT_RETAINED_EID);
+
+    /* Complete file, destination outside the configured receive directory -> rejected, not moved */
+    UT_ResetState(0);
+    UT_CFDP_R_SetupBasicTestState(UT_CF_Setup_NONE, NULL, NULL, NULL, &txn, NULL);
+    txn->flags.rx.tempfile_created = true;
+    txn->flags.com.is_complete     = true;
+    UT_SetDefaultReturnValue(UT_KEY(CF_CFDP_TxnIsOK), true);
+    strncpy(CF_GetChannelFromTxn(txn)->config.rx_dir, "/cf/rx",
+            sizeof(CF_GetChannelFromTxn(txn)->config.rx_dir) - 1);
+    strncpy(txn->history->fnames.dst_filename, "/cf/evil.dat",
+            sizeof(txn->history->fnames.dst_filename) - 1);
+    UtAssert_VOIDCALL(CF_CFDP_R_HandleFileRetention(txn));
+    UtAssert_STUB_COUNT(OS_mv, 0);
+    UtAssert_UINT8_EQ(txn->state_data.fin_fs, CF_CFDP_FinFileStatus_DISCARDED_FILESTORE);
+    UtAssert_UINT8_EQ(txn->state_data.fin_dc, CF_CFDP_FinDeliveryCode_COMPLETE);
+    UT_CF_AssertEventID(CF_CFDP_R_DEST_CONFINE_ERR_EID);
 
     /* transaction already in error state, not related to file storage (complete file but errored) */
     UT_ResetState(0);
@@ -1339,6 +1380,10 @@ void UtTest_Setup(void)
                cf_cfdp_r_tests_Setup,
                cf_cfdp_r_tests_Teardown,
                "CF_CFDP_R_SubstateRecvMd");
+    UtTest_Add(Test_CF_CFDP_R_DestIsConfined,
+               cf_cfdp_r_tests_Setup,
+               cf_cfdp_r_tests_Teardown,
+               "CF_CFDP_R_DestIsConfined");
     UtTest_Add(Test_CF_CFDP_R_HandleFileRetention,
                cf_cfdp_r_tests_Setup,
                cf_cfdp_r_tests_Teardown,
