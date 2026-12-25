@@ -78,6 +78,11 @@ static int32 CF_DoChannelConfig(CF_Engine_t *engine_ptr, CF_Channel_t *chan, voi
                             "",
                             sizeof(chan->config.move_dir),
                             sizeof(chan_config->move_dir));
+    CFE_SB_MessageStringGet(chan->config.rx_dir,
+                            chan_config->rx_dir,
+                            "",
+                            sizeof(chan->config.rx_dir),
+                            sizeof(chan_config->rx_dir));
 
     for (pd = 0; pd < CF_MAX_POLLING_DIR_PER_CHAN; ++pd)
     {

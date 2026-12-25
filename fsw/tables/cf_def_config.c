@@ -59,7 +59,8 @@ CF_ConfigTable_t CF_config_table = {
             } },
           "",            /* throttle sem, empty string means no throttle */
           1,             /* dequeue enable flag (1 = enabled) */
-          .move_dir = "" /* If not empty, will attempt move instead of delete on TX file complete */
+          .move_dir = "", /* If not empty, will attempt move instead of delete on TX file complete */
+          .rx_dir   = ""  /* If not empty, confine received files to this directory */
       }, {                /* channel 1 */
         5,             /* max number of outgoing messages per wakeup */
         5,             /* max number of rx messages per wakeup */
@@ -77,7 +78,7 @@ CF_ConfigTable_t CF_config_table = {
           } },
         "", /* throttle sem, empty string means no throttle */
         1,  /* dequeue enable flag (1 = enabled) */
-        .move_dir = "" } },
+        .move_dir = "", .rx_dir = "" } },
     480, /* outgoing_file_chunk_size */
     "/cf/tmp", /* temporary file directory */
     "/cf/fail", /* Stores failed tx file for "polling directory" */

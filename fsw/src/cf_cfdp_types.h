@@ -430,6 +430,7 @@ typedef struct CF_LocalChanConfig
 
     char sem_name[OS_MAX_API_NAME]; /**< \brief name of throttling semaphore in TO */
     char move_dir[OS_MAX_PATH_LEN]; /**< \brief Move directory if not empty */
+    char rx_dir[OS_MAX_PATH_LEN];   /**< \brief If not empty, confine received files to this directory */
 } CF_LocalChanConfig_t;
 
 /**

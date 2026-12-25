@@ -701,6 +701,19 @@
  */
 #define CF_CFDP_R_INACT_TIMER_ERR_EID 88
 
+/**
+ * \brief CF RX Received File Destination Outside Receive Directory Event ID
+ *
+ *  \par Type: ERROR
+ *
+ *  \par Cause:
+ *
+ *  The destination filename from a received Metadata PDU fell outside the
+ *  channel's configured receive directory (rx_dir), so the file was not
+ *  retained.
+ */
+#define CF_CFDP_R_DEST_CONFINE_ERR_EID 89
+
 /**************************************************************************
  * CF_CFDP_S event IDs - Engine send
  */
