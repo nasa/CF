@@ -565,6 +565,13 @@ void CF_CFDP_S_HandleFileRetention(CF_Transaction_t *txn)
     CF_Engine_t  *engine_ptr = CF_GetEngine();
     CF_Channel_t *chan       = CF_GetChannelFromTxn(txn);
 
+    /* Close source file before attempting move or remove (required on RTOS filesystems) */
+    if (OS_ObjectIdDefined(txn->fd))
+    {
+        CF_WrappedClose(txn->fd);
+        txn->fd = OS_OBJECT_ID_UNDEFINED;
+    }
+
     SubjectFile      = txn->history->fnames.src_filename;
     MoveDest         = NULL;
     AllowLocalRemove = false;

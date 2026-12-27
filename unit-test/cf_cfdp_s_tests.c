@@ -742,12 +742,15 @@ void Test_CF_CFDP_S_HandleFileRetention(void)
     CF_Transaction_t *txn;
     char              faildir[] = "f";
 
-    /* Nominal, keep flag set - nothing done */
+    /* Nominal, keep flag set with open fd - closes fd, does not move/remove */
     UT_CFDP_S_SetupBasicTestState(UT_CF_Setup_NONE, NULL, NULL, NULL, &txn, NULL);
     UT_SetDeferredRetcode(UT_KEY(CF_CFDP_TxnIsOK), 1, true);
+    txn->fd                    = OS_ObjectIdFromInteger(1);
     txn->keep                  = true;
     txn->flags.com.is_complete = true;
     UtAssert_VOIDCALL(CF_CFDP_S_HandleFileRetention(txn));
+    UtAssert_STUB_COUNT(CF_WrappedClose, 1);
+    UtAssert_BOOL_FALSE(OS_ObjectIdDefined(txn->fd));
     UtAssert_STUB_COUNT(OS_mv, 0);
     UtAssert_STUB_COUNT(OS_remove, 0);
 
