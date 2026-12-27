@@ -471,9 +471,12 @@ CF_CListTraverse_Status_t CF_TraverseAllTransactions_Impl(CF_CListNode_t *node, 
 int32 CF_TraverseAllTransactions(CF_Channel_t *chan, CF_TraverseAllTransactions_fn_t fn, void *context)
 {
     CF_TraverseAll_Arg_t args = { fn, context, 0 };
-    CF_QueueIdx_t        queueidx;
-    for (queueidx = CF_QueueIdx_PEND; queueidx <= CF_QueueIdx_RX; ++queueidx)
-        CF_CList_Traverse(chan->qs[queueidx], CF_TraverseAllTransactions_Impl, &args);
+
+    /* Abandon moves pending transactions to TX for holdover. Visit TX first
+     * so that a transaction moved by the callback is not visited twice. */
+    CF_CList_Traverse(chan->qs[CF_QueueIdx_TX], CF_TraverseAllTransactions_Impl, &args);
+    CF_CList_Traverse(chan->qs[CF_QueueIdx_PEND], CF_TraverseAllTransactions_Impl, &args);
+    CF_CList_Traverse(chan->qs[CF_QueueIdx_RX], CF_TraverseAllTransactions_Impl, &args);
 
     return args.counter;
 }

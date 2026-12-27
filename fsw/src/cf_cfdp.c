@@ -2149,12 +2149,27 @@ void CF_CFDP_FinishTransaction(CF_Transaction_t *txn, bool keep_history)
     {
         CF_CFDP_SendEotPkt(txn);
 
-        /* extra bookkeeping for tx direction only */
-        if (txn->history->dir == CF_Direction_TX && txn->flags.tx.cmd_tx)
+        if (txn->history->dir == CF_Direction_TX)
         {
-            CF_Assert(chan->stat.num_cmd_tx); /* sanity check */
+            if (txn->flags.tx.cmd_tx)
+            {
+                CF_Assert(chan->stat.num_cmd_tx); /* sanity check */
+                --chan->stat.num_cmd_tx;
+            }
 
-            --chan->stat.num_cmd_tx;
+            /* Abandon can interrupt any substate. Only FIN acknowledgments and the
+             * holdover timer should still be serviced after the file is closed. */
+            txn->state_data.sub_state    = CF_TxSubState_COMPLETE;
+            txn->flags.tx.send_md        = false;
+            txn->flags.tx.send_eof       = false;
+            txn->flags.tx.fd_nak_pending = false;
+
+            /* PEND entries would be started instead of ticked for holdover. */
+            if (txn->flags.com.q_index == CF_QueueIdx_PEND)
+            {
+                CF_DequeueTransaction(txn);
+                CF_InsertSortPrio(txn, CF_QueueIdx_TX);
+            }
         }
 
         txn->flags.com.keep_history = keep_history;
@@ -2168,7 +2183,8 @@ void CF_CFDP_FinishTransaction(CF_Transaction_t *txn, bool keep_history)
     }
 
     /* Put this transaction into the holdover state, inactivity timer will recycle it */
-    txn->state = CF_TxnState_HOLD;
+    txn->flags.com.suspended = false;
+    txn->state               = CF_TxnState_HOLD;
     CF_CFDP_ArmInactTimer(txn);
 }
 
