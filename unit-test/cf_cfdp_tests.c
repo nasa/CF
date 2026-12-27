@@ -1355,33 +1355,66 @@ void Test_CF_CFDP_FinishTransaction(void)
     txn->flags.com.q_index = CF_QueueIdx_FREE;
     UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, false));
 
-    /* nominal call - when txn is on TXA this also moves it to TXW
-     * (this is needed so the TX tick processor stops trying to service this) */
+    /* A pending transfer needs TX ticks for holdover, without starting the file. */
+    UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, NULL, NULL, &txn, NULL);
+    txn->state                          = CF_TxnState_S1;
+    txn->flags.com.q_index              = CF_QueueIdx_PEND;
+    chan->stat.q_size[CF_QueueIdx_PEND] = 1;
+    UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, false));
+    UtAssert_INT32_EQ(txn->state, CF_TxnState_HOLD);
+    UtAssert_ZERO(chan->stat.q_size[CF_QueueIdx_PEND]);
+    UtAssert_STUB_COUNT(CF_InsertSortPrio, 1);
+    UtAssert_STUB_COUNT(CF_CFDP_S_Init, 0);
+    UtAssert_STUB_COUNT(CF_FreeTransaction, 0);
+    UtAssert_VOIDCALL(CF_CFDP_S_Tick_NewData(txn));
+    UtAssert_STUB_COUNT(CF_CFDP_S_SubstateSendFileData, 0);
+
+    /* Normal completion on TX */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, NULL, NULL, &txn, NULL);
     UT_SetDefaultReturnValue(UT_KEY(CF_CFDP_GetAckTxnStatus), CF_CFDP_AckTxnStatus_ACTIVE);
     txn->flags.com.q_index = CF_QueueIdx_TX;
 
     UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, true));
 
+    /* Abandon an active transfer with outstanding work. Only FIN acknowledgments remain valid. */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, NULL, &history, &txn, NULL);
     txn->flags.com.q_index      = CF_QueueIdx_TX;
     txn->fd                     = OS_ObjectIdFromInteger(1);
     history->dir                = CF_Direction_TX;
-    txn->state                  = CF_TxnState_S1;
+    txn->state                  = CF_TxnState_S2;
+    txn->reliable_mode          = true;
     txn->flags.com.keep_history = true;
+
+    txn->flags.com.suspended     = true;
+    txn->flags.tx.send_md        = true;
+    txn->flags.tx.send_eof       = true;
+    txn->flags.tx.fd_nak_pending = true;
+    txn->flags.tx.fin_count      = 1;
     UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, false));
     UtAssert_BOOL_FALSE(txn->flags.com.keep_history);
+    UtAssert_INT32_EQ(txn->state_data.sub_state, CF_TxSubState_COMPLETE);
+    UtAssert_BOOL_FALSE(txn->flags.com.suspended);
+    UtAssert_BOOL_FALSE(txn->flags.tx.send_md);
+    UtAssert_BOOL_FALSE(txn->flags.tx.send_eof);
+    UtAssert_BOOL_FALSE(txn->flags.tx.fd_nak_pending);
+    UtAssert_UINT8_EQ(txn->flags.tx.fin_count, 1);
+    UtAssert_VOIDCALL(CF_CFDP_S_Tick_NewData(txn));
+    UtAssert_STUB_COUNT(CF_CFDP_S_SubstateSendFileData, 0);
+    UtAssert_STUB_COUNT(CF_InsertSortPrio, 1);
 
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_RX, NULL, NULL, &history, &txn, NULL);
     txn->flags.com.q_index      = CF_QueueIdx_RX;
     txn->fd                     = OS_ObjectIdFromInteger(1);
     history->dir                = CF_Direction_RX;
     txn->state                  = CF_TxnState_R1;
+    txn->flags.com.suspended    = true;
     txn->flags.com.keep_history = false;
     UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, true));
     UtAssert_BOOL_TRUE(txn->flags.com.keep_history);
+    UtAssert_BOOL_FALSE(txn->flags.com.suspended);
 
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, NULL, NULL, &txn, NULL);
+    txn->flags.com.q_index      = CF_QueueIdx_TX;
     txn->fd                     = OS_ObjectIdFromInteger(1);
     history->dir                = CF_Direction_TX;
     txn->keep                   = 1;
@@ -1395,6 +1428,8 @@ void Test_CF_CFDP_FinishTransaction(void)
      * test decrement of playback num_ts
      */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, &chan, &history, &txn, NULL);
+    txn->flags.com.q_index = CF_QueueIdx_TX;
+
     pb.num_ts             = 10;
     txn->pb               = &pb;
     txn->flags.tx.cmd_tx  = 5;

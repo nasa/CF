@@ -963,10 +963,12 @@ void Test_CF_TraverseAllTransactions_CallOtherFunction_CF_Q_RX_TimesAndReturn_ar
     /* Act */
     UtAssert_INT32_EQ(CF_TraverseAllTransactions(arg_c, arg_fn, arg_context), expected_count);
 
-    /* Assert */
+    /* Abandon can move PEND entries to TX. Visit TX first so each entry is handled once. */
+    UtAssert_ADDRESS_EQ(contexts_cf_clist_traverse[0].start, chan.qs[CF_QueueIdx_TX]);
+    UtAssert_ADDRESS_EQ(contexts_cf_clist_traverse[1].start, chan.qs[CF_QueueIdx_PEND]);
+    UtAssert_ADDRESS_EQ(contexts_cf_clist_traverse[2].start, chan.qs[CF_QueueIdx_RX]);
     for (i = 0; i < expected_count; ++i)
     {
-        UtAssert_ADDRESS_EQ(contexts_cf_clist_traverse[i].start, (CF_CListNode_t *)&expected_qs_nodes[i]);
         UtAssert_True(contexts_cf_clist_traverse[i].fn == (CF_CListFn_t)CF_TraverseAllTransactions_Impl,
                       "contexts_cf_clist_traverse[i].fn ==  (CF_CListFn_t ) CF_TraverseAllTransactions_Impl");
         UtAssert_True(contexts_cf_clist_traverse[i].context_fn == UT_Callback_CF_TraverseAllTransactions,
