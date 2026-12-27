@@ -474,6 +474,12 @@ void Test_CF_CFDP_EncodeMd(void)
     UtAssert_UINT32_EQ(CF_CODEC_GET_POSITION(&state), sizeof(expected));
     UtAssert_MemCmp(bytes, expected, sizeof(expected), "Encoded Bytes");
     UtAssert_MemCmpValue(bytes + sizeof(expected), 0xEE, sizeof(bytes) - sizeof(expected), "Remainder unchanged");
+
+    in.close_req = 1;
+    UT_CF_SetupEncodeState(&state, bytes, sizeof(bytes));
+    CF_CFDP_EncodeMd(&state, &in);
+    UtAssert_BOOL_TRUE(CF_CODEC_IS_OK(&state));
+    UtAssert_UINT32_EQ(bytes[0], 0x40);
 }
 
 void Test_CF_CFDP_EncodeFileDataHeader(void)
@@ -1019,7 +1025,8 @@ void Test_CF_CFDP_DecodeMd(void)
      */
     CF_DecoderState_t  state;
     CF_Logical_PduMd_t out;
-    const uint8        bytes[]     = { 0x00, 0x00, 0x00, 0x12, 0x34, 0x03, 's', 'r', 'c', 0x04, 'd', 'e', 's', 't' };
+    const uint8        bytes[]     = { 0x40, 0x00, 0x00, 0x12, 0x34, 0x03, 's', 'r', 'c', 0x04, 'd', 'e', 's', 't' };
+    const uint8        reserved[]  = { 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
     const uint8        bad_input[] = { 0x00, 0x00, 0x00, 0x12, 0x34, 0x56, 's', 'r', 'c', 0x04, 'd', 'e', 's', 't' };
 
     /* fill with nonzero bytes so it is evident what was set */
@@ -1036,11 +1043,18 @@ void Test_CF_CFDP_DecodeMd(void)
     CF_CFDP_DecodeMd(&state, &out);
     UtAssert_BOOL_TRUE(CF_CODEC_IS_OK(&state));
     UtAssert_UINT32_EQ(CF_CODEC_GET_POSITION(&state), sizeof(bytes));
+    UtAssert_UINT32_EQ(out.close_req, 1);
+    UtAssert_ZERO(out.checksum_type);
     UtAssert_UINT32_EQ(out.size, 0x1234);
     UtAssert_ADDRESS_EQ(out.source_filename.data_ptr, &bytes[6]);
     UtAssert_UINT32_EQ(out.source_filename.length, 3);
     UtAssert_ADDRESS_EQ(out.dest_filename.data_ptr, &bytes[10]);
     UtAssert_UINT32_EQ(out.dest_filename.length, 4);
+
+    UT_CF_SetupDecodeState(&state, reserved, sizeof(reserved));
+    CF_CFDP_DecodeMd(&state, &out);
+    UtAssert_BOOL_TRUE(CF_CODEC_IS_OK(&state));
+    UtAssert_ZERO(out.close_req);
 
     /* The bad input has a long length that would go beyond the end */
     UT_CF_SetupDecodeState(&state, bad_input, sizeof(bad_input));
