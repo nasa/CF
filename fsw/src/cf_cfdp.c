@@ -2134,6 +2134,11 @@ void CF_CFDP_FinishTransaction(CF_Transaction_t *txn, bool keep_history)
         return;
     }
 
+    if (txn->state == CF_TxnState_HOLD)
+    {
+        return;
+    }
+
     chan = CF_GetChannelFromTxn(txn);
 
     /* this should always be */

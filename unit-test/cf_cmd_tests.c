@@ -845,6 +845,12 @@ void Test_CF_CancelCmd_SuccessSingleTxn(void)
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CANCEL_INF_EID);
+
+    txn.state = CF_TxnState_HOLD;
+    CF_CancelCmd(&utbuf);
+    UtAssert_STUB_COUNT(CF_CFDP_CancelTransaction, 1);
+    UtAssert_UINT32_EQ(CF_AppData.counters.err, 1);
+    UT_CF_AssertEventID(CF_CMD_CANCEL_CHAN_ERR_EID);
 }
 
 void Test_CF_CancelCmd_Failure(void)
@@ -912,6 +918,12 @@ void Test_CF_AbandonCmd_Success(void)
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ABANDON_INF_EID);
+
+    txn.state = CF_TxnState_HOLD;
+    CF_AbandonCmd(&utbuf);
+    UtAssert_STUB_COUNT(CF_CFDP_FinishTransaction, 1);
+    UtAssert_UINT32_EQ(CF_AppData.counters.err, 1);
+    UT_CF_AssertEventID(CF_CMD_ABANDON_CHAN_ERR_EID);
 }
 
 void Test_CF_AbandonCmd_SuccessSingleTxn(void)
