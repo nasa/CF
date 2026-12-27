@@ -1405,6 +1405,15 @@ void Test_CF_CFDP_FinishTransaction(void)
     UtAssert_UINT32_EQ(pb.num_ts, 9);
     UtAssert_UINT32_EQ(chan->stat.num_cmd_tx, 7);
 
+    /* Abandon during holdover must not repeat completion or discard history. */
+    UtAssert_UINT32_EQ(txn->state, CF_TxnState_HOLD);
+    UT_ResetState(UT_KEY(CFE_SB_AllocateMessageBuffer));
+    UtAssert_VOIDCALL(CF_CFDP_FinishTransaction(txn, false));
+    UtAssert_UINT32_EQ(pb.num_ts, 9);
+    UtAssert_UINT32_EQ(chan->stat.num_cmd_tx, 7);
+    UtAssert_BOOL_TRUE(txn->flags.com.keep_history);
+    UtAssert_STUB_COUNT(CFE_SB_AllocateMessageBuffer, 0);
+
     /* coverage completeness: history is NULL (should never happen in real use) */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_NONE, NULL, &chan, &history, &txn, NULL);
     txn->history = NULL;

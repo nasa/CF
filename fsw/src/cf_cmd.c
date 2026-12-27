@@ -451,8 +451,11 @@ static void CF_GenericAction_DoSingleTxnActionImpl(CF_Transaction_t *txn, void *
 {
     CF_GenericAction_TxnContext_t *ctxt = arg;
 
-    ++ctxt->ga.ValidCount;
-    ctxt->action_cb(txn, ctxt->action_arg);
+    if (txn->state != CF_TxnState_HOLD)
+    {
+        ++ctxt->ga.ValidCount;
+        ctxt->action_cb(txn, ctxt->action_arg);
+    }
 }
 
 /*----------------------------------------------------------------
