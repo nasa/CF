@@ -2208,6 +2208,7 @@ void CF_CFDP_RecycleTransaction(CF_Transaction_t *txn)
             chunklist_head = CF_GetChunkListHead(chan, txn->history->dir);
             if (chunklist_head != NULL)
             {
+                CF_ChunkListReset(&txn->chunks->chunks);
                 CF_CList_InsertBack(chunklist_head, &txn->chunks->cl_node);
                 txn->chunks = NULL;
             }
