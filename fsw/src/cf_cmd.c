@@ -556,7 +556,9 @@ CFE_Status_t CF_NoopCmd(const CF_NoopCmd_t *msg)
  *-----------------------------------------------------------------*/
 static CFE_Status_t CF_ResetCounters_DoResetCommandCount(CF_GenericAction_Context_t *ga, CF_Channel_t *chan)
 {
-    memset(&CF_AppData.counters, 0, sizeof(CF_AppData.counters));
+    CF_AppData.HkTlm.Payload.CommandCounter    = 0;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = 0;
+
     return CFE_SUCCESS;
 }
 
@@ -2177,23 +2179,14 @@ static int32 CF_SendHk_DoChannelStats(CF_Engine_t *engine, CF_Channel_t *chan, v
  * This is the entry point function invoked from the SB command handler
  *
  *-----------------------------------------------------------------*/
-CFE_Status_t CF_SendHkCmd(const CF_SendHkCmd_t *msg)
+CFE_Status_t CF_SendHkCmd(const CF_SendHkCmd_t *Msg)
 {
-    CF_Engine_t     *engine = CF_GetEngine();
-    CFE_SB_Buffer_t *sb_buf;
-    CF_HkPacket_t   *hk;
+    CF_Engine_t *engine = CF_GetEngine();
 
-    sb_buf = CFE_SB_AllocateMessageBuffer(sizeof(*hk));
-    if (sb_buf)
-    {
-        hk                   = (void *)&sb_buf->Msg;
-        hk->Payload.counters = CF_AppData.counters;
+    CF_ForEachChannel(engine, CF_SendHk_DoChannelStats, &CF_AppData.HkTlm);
 
-        CF_ForEachChannel(engine, CF_SendHk_DoChannelStats, hk);
-
-        /* return value ignored */
-        CFE_SB_TransmitBuffer(sb_buf, true);
-    }
+    CFE_SB_TimeStampMsg(CFE_MSG_PTR(CF_AppData.HkTlm.TelemetryHeader));
+    CFE_SB_TransmitMsg(CFE_MSG_PTR(CF_AppData.HkTlm.TelemetryHeader), true);
 
     return CFE_SUCCESS;
 }
