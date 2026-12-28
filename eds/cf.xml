@@ -204,13 +204,6 @@
 
       <ContainerDataType name="WakeupCmd" baseType="CFE_HDR/CommandHeader" shortDescription="Send Wake Up command" />
 
-      <ContainerDataType name="HkCmdCounters" shortDescription="Housekeeping command counters">
-        <EntryList>
-          <Entry name="cmd" type="BASE_TYPES/uint16" shortDescription="Command success counter" />
-          <Entry name="err" type="BASE_TYPES/uint16" shortDescription="Command error counter" />
-        </EntryList>
-      </ContainerDataType>
-
       <ContainerDataType name="HkSent" shortDescription="Housekeeping sent counters">
         <EntryList>
           <Entry name="file_data_bytes" type="BASE_TYPES/uint64" shortDescription="Sent file data bytes" />
@@ -299,8 +292,9 @@
 
       <ContainerDataType name="HkPacket_Payload">
         <EntryList>
-          <Entry name="counters" type="HkCmdCounters" />
-          <PaddingEntry sizeInBits="32" shortDescription="Padding for 32-bit alignment"/>
+          <Entry name="CommandCounter" type="BASE_TYPES/uint8" shortDescription="Command success counter"/>
+          <Entry name="CommandErrCounter" type="BASE_TYPES/uint8" shortDescription="Command error counter"/>
+          <PaddingEntry sizeInBits="48" shortDescription="Padding for 32-bit alignment"/>
           <Entry name="channel_hk" type="Channel_Hk" />
         </EntryList>
       </ContainerDataType>
