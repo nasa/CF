@@ -96,15 +96,6 @@ typedef uint8 CF_QueueSelect_Enum_t;
  */
 
 /**
- * \brief Housekeeping command counters
- */
-typedef struct CF_HkCmdCounters
-{
-    uint16 cmd; /**< \brief Command success counter */
-    uint16 err; /**< \brief Command error counter */
-} CF_HkCmdCounters_t;
-
-/**
  * \brief Housekeeping sent counters
  */
 typedef struct CF_HkSent
@@ -181,8 +172,9 @@ typedef struct CF_HkChannel_Data
  */
 typedef struct CF_HkPacket_Payload
 {
-    CF_HkCmdCounters_t counters; /**< \brief Command counters */
-    uint8              Padding[4];
+    uint8 CommandCounter;
+    uint8 CommandErrCounter;
+    uint8 Padding[6];
 
     CF_HkChannel_Data_t channel_hk[CF_NUM_CHANNELS]; /**< \brief Per channel housekeeping data */
 } CF_HkPacket_Payload_t;

@@ -52,7 +52,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_NOOP_INF_EID
  *
  *  \par Error Conditions
@@ -60,7 +60,7 @@
  *       - Command packet length not as expected, #CF_CMD_LEN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -84,7 +84,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_RESET_INF_EID
  *
  *  \par Error Conditions
@@ -93,7 +93,7 @@
  *       - Invalid counter type, #CF_CMD_RESET_INVALID_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -113,7 +113,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_TX_FILE_INF_EID
  *
  *  \par Error Conditions
@@ -123,7 +123,7 @@
  *       - Transaction initialization failure, #CF_CMD_TX_FILE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -146,7 +146,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_PLAYBACK_DIR_INF_EID
  *
  *  \par Error Conditions
@@ -156,7 +156,7 @@
  *       - Playback initialization failure, #CF_CMD_PLAYBACK_DIR_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -182,7 +182,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_FREEZE_INF_EID
  *
  *  \par Error Conditions
@@ -192,7 +192,7 @@
  *       - Command processing failure, #CF_CMD_FREEZE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -217,7 +217,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_THAW_INF_EID
  *
  *  \par Error Conditions
@@ -227,7 +227,7 @@
  *       - Command processing failure, #CF_CMD_THAW_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -252,7 +252,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_SUSPRES_INF_EID
  *       - #CF_CMD_SUSPRES_SAME_INF_EID
  *
@@ -264,7 +264,7 @@
  *       - No matching transaction, #CF_CMD_SUSPRES_CHAN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -289,7 +289,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_SUSPRES_INF_EID
  *       - #CF_CMD_SUSPRES_SAME_INF_EID
  *
@@ -301,7 +301,7 @@
  *       - No matching transaction, #CF_CMD_SUSPRES_CHAN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -325,7 +325,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_CANCEL_INF_EID
  *
  *  \par Error Conditions
@@ -336,7 +336,7 @@
  *       - No matching transaction, #CF_CMD_CANCEL_CHAN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -360,7 +360,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_ABANDON_INF_EID
  *
  *  \par Error Conditions
@@ -371,7 +371,7 @@
  *       - No matching transaction, #CF_CMD_ABANDON_CHAN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -393,7 +393,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_GETSET1_INF_EID
  *
  *  \par Error Conditions
@@ -404,7 +404,7 @@
  *       - Parameter value failed validation, #CF_CMD_GETSET_VALIDATE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -426,7 +426,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_GETSET2_INF_EID
  *
  *  \par Error Conditions
@@ -436,7 +436,7 @@
  *       - Invalid channel number, #CF_CMD_CHAN_PARAM_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -458,7 +458,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_WQ_INF_EID
  *
  *  \par Error Conditions
@@ -473,7 +473,7 @@
  *       - Write TX history data failed, #CF_CMD_WQ_WRITEHIST_TX_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -497,7 +497,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_ENABLE_DEQUEUE_INF_EID
  *
  *  \par Error Conditions
@@ -507,7 +507,7 @@
  *       - Enable dequeue failed, #CF_CMD_ENABLE_DEQUEUE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -531,7 +531,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_DISABLE_DEQUEUE_INF_EID
  *
  *  \par Error Conditions
@@ -541,7 +541,7 @@
  *       - Disable dequeue failed, #CF_CMD_DISABLE_DEQUEUE_INF_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -570,7 +570,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_ENABLE_POLLDIR_INF_EID
  *
  *  \par Error Conditions
@@ -581,7 +581,7 @@
  *       - Enable directory polling failed, #CF_CMD_ENABLE_POLLDIR_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -610,7 +610,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_DISABLE_POLLDIR_INF_EID
  *
  *  \par Error Conditions
@@ -621,7 +621,7 @@
  *       - Disable directory polling failed, #CF_CMD_DISABLE_POLLDIR_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -651,7 +651,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_PURGE_QUEUE_INF_EID
  *
  *  \par Error Conditions
@@ -662,7 +662,7 @@
  *       - Purge queue failed, #CF_CMD_PURGE_QUEUE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -685,7 +685,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_ENABLE_ENGINE_INF_EID
  *       - #CF_CMD_ENG_ALREADY_ENA_INF_EID
  *
@@ -695,7 +695,7 @@
  *       - Engine initialization failed, #CF_CMD_ENABLE_ENGINE_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None
@@ -719,7 +719,7 @@
  *  \par Command Verification
  *       Successful execution of this command may be verified with
  *       the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.cmd will increment
+ *       - #CF_HkPacket_Payload_t\.CommandCounter will increment
  *       - #CF_CMD_DISABLE_ENGINE_INF_EID
  *         - #CF_CMD_ENG_ALREADY_DIS_INF_EID
  *
@@ -728,7 +728,7 @@
  *       - Command packet length not as expected, #CF_CMD_LEN_ERR_EID
  *
  *  \par Evidence of failure may be found in the following telemetry:
- *       - #CF_HkPacket_Payload_t.counters #CF_HkCmdCounters_t.err will increment
+ *       - #CF_HkPacket_Payload_t\.CommandErrCounter will increment
  *
  *  \par Criticality
  *       None

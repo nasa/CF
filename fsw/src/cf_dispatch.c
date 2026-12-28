@@ -147,7 +147,7 @@ void CF_ProcessGroundCommand(const CFE_SB_Buffer_t *BufPtr)
                               cmd,
                               expected_lengths[cmd],
                               len);
-            ++CF_AppData.counters.err;
+            ++CF_AppData.HkTlm.Payload.CommandErrCounter;
         }
     }
     else
@@ -156,7 +156,7 @@ void CF_ProcessGroundCommand(const CFE_SB_Buffer_t *BufPtr)
                           CFE_EVS_EventType_ERROR,
                           "CF: invalid ground command packet cmd_code=0x%02x",
                           cmd);
-        ++CF_AppData.counters.err;
+        ++CF_AppData.HkTlm.Payload.CommandErrCounter;
     }
 }
 
@@ -202,7 +202,7 @@ void CF_AppPipe(const CFE_SB_Buffer_t *BufPtr)
     }
     else
     {
-        ++CF_AppData.counters.err;
+        ++CF_AppData.HkTlm.Payload.CommandErrCounter;
         CFE_EVS_SendEvent(CF_MID_ERR_EID,
                           CFE_EVS_EventType_ERROR,
                           "CF: invalid command packet id=0x%lx",
