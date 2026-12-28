@@ -299,6 +299,11 @@ CFE_Status_t CF_AppInit(void)
 
     CF_AppData.RunStatus = CFE_ES_RunStatus_APP_RUN;
 
+    /* Initialize HK packet */
+    CFE_MSG_Init(CFE_MSG_PTR(CF_AppData.HkTlm.TelemetryHeader),
+                 CFE_SB_ValueToMsgId(CF_HK_TLM_MID),
+                 sizeof(CF_HkPacket_t));
+
     status = CFE_EVS_Register(NULL, 0, CFE_EVS_EventFilter_BINARY);
     if (status != CFE_SUCCESS)
     {

@@ -2186,8 +2186,6 @@ CFE_Status_t CF_SendHkCmd(const CF_SendHkCmd_t *msg)
     sb_buf = CFE_SB_AllocateMessageBuffer(sizeof(*hk));
     if (sb_buf)
     {
-        CFE_MSG_Init(&sb_buf->Msg, CFE_SB_ValueToMsgId(CF_HK_TLM_MID), sizeof(*hk));
-
         hk                   = (void *)&sb_buf->Msg;
         hk->Payload.counters = CF_AppData.counters;
 
