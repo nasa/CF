@@ -119,7 +119,7 @@ void Test_CF_NoopCmd_SendNoopEventAndAcceptCommand(void)
     uint16 initial_hk_cmd_counter = Any_uint16();
 
     memset(&utbuf, 0, sizeof(utbuf));
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_NoopCmd(&utbuf);
@@ -128,7 +128,7 @@ void Test_CF_NoopCmd_SendNoopEventAndAcceptCommand(void)
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_NOOP_INF_EID);
     /* Assert to show counter incremented */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 /*******************************************************************************
@@ -148,7 +148,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIsEqTo_5_SendEventAndRejectCo
 
     data->ResetType = 5; /* 5 is size of 'names' */
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -157,7 +157,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIsEqTo_5_SendEventAndRejectCo
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_RESET_INVALID_ERR_EID);
     /* Assert incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_ResetCountersCmd_tests_WhenCommandByteIsGreaterThan_5_SendEventAndRejectCommand(void)
@@ -171,7 +171,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIsGreaterThan_5_SendEventAndR
 
     data->ResetType = Any_uint8_GreaterThan(5); /* 5 is size of 'names' */
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -180,7 +180,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIsGreaterThan_5_SendEventAndR
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_RESET_INVALID_ERR_EID);
     /* Assert incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_command_AndResetHkCmdAndErrCountSendEvent(void)
@@ -191,9 +191,9 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_command_AndResetHkCmdAndEr
 
     memset(&utbuf, 0, sizeof(utbuf));
 
-    data->ResetType              = CF_Reset_command;
-    CF_AppData.CommandCounter    = Any_uint16_Except(0);
-    CF_AppData.CommandErrCounter = Any_uint16_Except(0);
+    data->ResetType                            = CF_Reset_command;
+    CF_AppData.HkTlm.Payload.CommandCounter    = Any_uint16_Except(0);
+    CF_AppData.HkTlm.Payload.CommandErrCounter = Any_uint16_Except(0);
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -201,8 +201,8 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_command_AndResetHkCmdAndEr
     /* Assert */
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_RESET_INF_EID);
-    UtAssert_ZERO(CF_AppData.CommandCounter);
-    UtAssert_ZERO(CF_AppData.CommandErrCounter);
+    UtAssert_ZERO(CF_AppData.HkTlm.Payload.CommandCounter);
+    UtAssert_ZERO(CF_AppData.HkTlm.Payload.CommandErrCounter);
 }
 
 void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_fault_ResetAllHkFaultCountSendEventAndAcceptCommand(void)
@@ -229,7 +229,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_fault_ResetAllHkFaultCount
     chan->stat.counters.fault.ack_limit          = Any_uint16_Except(0);
     chan->stat.counters.fault.inactivity_timer   = Any_uint16_Except(0);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -255,7 +255,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_fault_ResetAllHkFaultCount
                          sizeof(chan->stat.counters.fault),
                          "fault channel was completely cleared to 0");
     /* Assert to show counter incremented */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_up_AndResetAllHkRecvCountSendEventAndAcceptCommand(void)
@@ -279,7 +279,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_up_AndResetAllHkRecvCountS
     chan->stat.counters.recv.files_recv           = Any_uint32_Except(0);
     chan->stat.counters.recv.files_started        = Any_uint32_Except(0);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -302,7 +302,7 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_up_AndResetAllHkRecvCountS
                          sizeof(chan->stat.counters.recv),
                          "recv channel was completely cleared to 0");
     /* Assert to show counter incremented */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_ResetCountersCmd_tests_SWhenCommandByteIs_down_AndResetAllHkSentCountendEventAcceptCommand(void)
@@ -323,7 +323,7 @@ void Test_CF_ResetCountersCmd_tests_SWhenCommandByteIs_down_AndResetAllHkSentCou
     chan->stat.counters.sent.files_sent           = Any_uint32_Except(0);
     chan->stat.counters.sent.files_started        = Any_uint32_Except(0);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_ResetCountersCmd(&utbuf);
@@ -343,7 +343,7 @@ void Test_CF_ResetCountersCmd_tests_SWhenCommandByteIs_down_AndResetAllHkSentCou
                          sizeof(chan->stat.counters.sent),
                          "sent channel was completely cleared to 0");
     /* Assert to show counter incremented */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_all_AndResetAllMemValuesSendEvent(void)
@@ -357,8 +357,8 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_all_AndResetAllMemValuesSe
 
     data->ResetType = CF_Reset_all;
 
-    CF_AppData.CommandCounter    = Any_uint16_Except(0);
-    CF_AppData.CommandErrCounter = Any_uint16_Except(0);
+    CF_AppData.HkTlm.Payload.CommandCounter    = Any_uint16_Except(0);
+    CF_AppData.HkTlm.Payload.CommandErrCounter = Any_uint16_Except(0);
 
     chan->stat.counters.fault.file_open          = Any_uint16_Except(0);
     chan->stat.counters.fault.file_read          = Any_uint16_Except(0);
@@ -395,8 +395,8 @@ void Test_CF_ResetCountersCmd_tests_WhenCommandByteIs_all_AndResetAllMemValuesSe
     UtAssert_STUB_COUNT(CF_ForEachChannel, 1);
     UT_CF_AssertEventID(CF_RESET_INF_EID);
 
-    UtAssert_ZERO(CF_AppData.CommandCounter);
-    UtAssert_ZERO(CF_AppData.CommandErrCounter);
+    UtAssert_ZERO(CF_AppData.HkTlm.Payload.CommandCounter);
+    UtAssert_ZERO(CF_AppData.HkTlm.Payload.CommandErrCounter);
     UtAssert_MemCmpValue(&chan->stat.counters.fault,
                          0,
                          sizeof(chan->stat.counters.fault),
@@ -433,7 +433,7 @@ void Test_CF_TxFileCmd(void)
     msg->chan_num   = UT_CFDP_CHANNEL;
     msg->cfdp_class = CF_CFDP_Class_1;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_TX_FILE_INF_EID);
 
@@ -442,7 +442,7 @@ void Test_CF_TxFileCmd(void)
     msg->chan_num   = UT_CFDP_CHANNEL;
     msg->cfdp_class = CF_CFDP_Class_2;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 2);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_TX_FILE_INF_EID);
 
@@ -453,7 +453,7 @@ void Test_CF_TxFileCmd(void)
     msg->cfdp_class = 10;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     UT_CF_ResetEventCapture();
     memset(msg, 0, sizeof(*msg));
@@ -461,7 +461,7 @@ void Test_CF_TxFileCmd(void)
     msg->cfdp_class = -10;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 
     /* out of range arguments: bad channel (nonzero) */
     UT_CF_ResetEventCapture();
@@ -470,7 +470,7 @@ void Test_CF_TxFileCmd(void)
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 3);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 3);
 
     /* out of range arguments: bad channel (0) */
     UT_CF_ResetEventCapture();
@@ -480,7 +480,7 @@ void Test_CF_TxFileCmd(void)
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 4);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 4);
 
     /* out of range arguments: bad keep */
     UT_CF_ResetEventCapture();
@@ -489,7 +489,7 @@ void Test_CF_TxFileCmd(void)
     msg->keep     = 15;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 5);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 5);
 
     /* CF_CFDP_TxFile fails*/
     UT_CF_ResetEventCapture();
@@ -498,7 +498,7 @@ void Test_CF_TxFileCmd(void)
     msg->chan_num = UT_CFDP_CHANNEL;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_TX_FILE_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 6);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 6);
 }
 
 /*******************************************************************************
@@ -523,13 +523,13 @@ void Test_CF_PlaybackDirCmd(void)
     msg->chan_num   = UT_CFDP_CHANNEL;
     msg->cfdp_class = CF_CFDP_Class_1;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
 
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = UT_CFDP_CHANNEL;
     msg->cfdp_class = CF_CFDP_Class_2;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 2);
 
     /* out of range arguments: bad class */
     memset(msg, 0, sizeof(*msg));
@@ -537,7 +537,7 @@ void Test_CF_PlaybackDirCmd(void)
     msg->cfdp_class = 10;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     UT_CF_ResetEventCapture();
     memset(msg, 0, sizeof(*msg));
@@ -545,7 +545,7 @@ void Test_CF_PlaybackDirCmd(void)
     msg->cfdp_class = -10;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 
     /* out of range arguments: bad channel */
     UT_CF_ResetEventCapture();
@@ -553,7 +553,7 @@ void Test_CF_PlaybackDirCmd(void)
     msg->chan_num = CF_ChannelSelect_FromInt(CF_NUM_CHANNELS + 1);
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 3);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 3);
 
     /* out of range arguments: bad keep */
     UT_CF_ResetEventCapture();
@@ -562,7 +562,7 @@ void Test_CF_PlaybackDirCmd(void)
     msg->keep     = 15;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 4);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 4);
 
     /* CF_CFDP_PlaybackDir fails*/
     UT_CF_ResetEventCapture();
@@ -571,7 +571,7 @@ void Test_CF_PlaybackDirCmd(void)
     msg->chan_num = UT_CFDP_CHANNEL;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UT_CF_AssertEventID(CF_CMD_PLAYBACK_DIR_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 5);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 5);
 }
 
 /**************************************************************************
@@ -593,7 +593,7 @@ void Test_CF_FreezeCmd_Set_frozen_To_1_AndAcceptCommand(void)
     chan              = UT_CFDP_CHANNEL_PTR;
     chan->stat.frozen = false;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_FreezeCmd(&utbuf);
@@ -603,9 +603,9 @@ void Test_CF_FreezeCmd_Set_frozen_To_1_AndAcceptCommand(void)
     UtAssert_True(chan->stat.frozen == 1,
                   "CF_DoFreezeThaw set frozen to %d and should be 1 (freeze = 1))",
                   chan->stat.frozen);
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_FREEZE_INF_EID);
@@ -623,14 +623,14 @@ void Test_CF_FreezeCmd_Set_frozen_To_1_AndRejectCommand(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandCounter = 0;
+    CF_AppData.HkTlm.Payload.CommandCounter = 0;
 
     /* Act */
     CF_FreezeCmd(&utbuf);
 
     /* Assert */
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_FREEZE_ERR_EID);
 }
 
@@ -656,7 +656,7 @@ void Test_CF_ThawCmd_Set_frozen_To_0_AndAcceptCommand(void)
     data->ChannelSelect = Any_cf_chan_num();
     chan                = CF_GetChannelPtr(data->ChannelSelect);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_ThawCmd(&utbuf);
@@ -666,9 +666,9 @@ void Test_CF_ThawCmd_Set_frozen_To_0_AndAcceptCommand(void)
     UtAssert_True(chan->stat.frozen == 0,
                   "CF_DoFreezeThaw set frozen to %d and should be 0 (thaw = 0))",
                   chan->stat.frozen);
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_THAW_INF_EID);
@@ -686,14 +686,14 @@ void Test_CF_ThawCmd_Set_frozen_To_0_AndRejectCommand(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandCounter = 0;
+    CF_AppData.HkTlm.Payload.CommandCounter = 0;
 
     /* Act */
     CF_ThawCmd(&utbuf);
 
     /* Assert */
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_THAW_ERR_EID);
 }
 
@@ -722,7 +722,7 @@ void Test_CF_SuspendCmd_InvalidChannel(void)
     UT_CF_AssertEventID(CF_CMD_SUSPRES_CHAN_ERR_EID);
 
     /* Assert incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 }
 
 void Test_CF_SuspendCmd_Success(void)
@@ -742,7 +742,7 @@ void Test_CF_SuspendCmd_Success(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_SUSPRES_INF_EID);
 }
@@ -771,7 +771,7 @@ void Test_CF_ResumeCmd_InvalidChannel(void)
     UT_CF_AssertEventID(CF_CMD_SUSPRES_CHAN_ERR_EID);
 
     /* Assert incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 }
 
 void Test_CF_ResumeCmd_SuccessSame(void)
@@ -791,7 +791,7 @@ void Test_CF_ResumeCmd_SuccessSame(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_SUSPRES_SAME_INF_EID);
 }
@@ -819,7 +819,7 @@ void Test_CF_CancelCmd_Success(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CANCEL_INF_EID);
 }
@@ -844,7 +844,7 @@ void Test_CF_CancelCmd_SuccessSingleTxn(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_FindTransactionBySequenceNumber, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CANCEL_INF_EID);
 }
@@ -861,7 +861,7 @@ void Test_CF_CancelCmd_Failure(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_CANCEL_CHAN_ERR_EID);
 }
 
@@ -883,7 +883,7 @@ void Test_CF_CancelCmd_FailSingleTxn(void)
     /* Assert */
     UtAssert_STUB_COUNT(CF_FindTransactionBySequenceNumber, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 2);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_TRANS_NOT_FOUND_ERR_EID);
     UT_CF_AssertEventID(CF_CMD_CANCEL_CHAN_ERR_EID);
 }
@@ -911,7 +911,7 @@ void Test_CF_AbandonCmd_Success(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ABANDON_INF_EID);
 }
@@ -936,7 +936,7 @@ void Test_CF_AbandonCmd_SuccessSingleTxn(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_FindTransactionBySequenceNumber, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ABANDON_INF_EID);
 }
@@ -956,7 +956,7 @@ void Test_CF_AbandonCmd_Failure(void)
 
     /* Assert */
     UtAssert_STUB_COUNT(CF_TraverseAllTransactions, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_ABANDON_CHAN_ERR_EID);
 }
 
@@ -978,7 +978,7 @@ void Test_CF_AbandonCmd_FailSingleTxn(void)
     /* Assert */
     UtAssert_STUB_COUNT(CF_FindTransactionBySequenceNumber, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 2);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_TRANS_NOT_FOUND_ERR_EID);
     UT_CF_AssertEventID(CF_CMD_ABANDON_CHAN_ERR_EID);
 }
@@ -1006,7 +1006,7 @@ void Test_CF_EnableDequeueCmd_Success(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = chan_num;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_EnableDequeueCmd(&utbuf);
@@ -1017,10 +1017,11 @@ void Test_CF_EnableDequeueCmd_Success(void)
                   "CF_EnableDequeueCmd set dequeue_enabled to %d and should be 1 (barg = 1))",
                   chan->config.dequeue_enabled);
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d\nACCEPTANCE OF COMMAND (+1) SHOULD BE "
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d\nACCEPTANCE OF COMMAND "
+                  "(+1) SHOULD BE "
                   "THE BEHAVIOR BUT IT IS NOT",
-                  CF_AppData.CommandCounter,
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENABLE_DEQUEUE_INF_EID);
@@ -1038,14 +1039,14 @@ void Test_CF_EnableDequeueCmd_Failure(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandErrCounter = 0;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = 0;
 
     /* Act */
     CF_EnableDequeueCmd(&utbuf);
 
     /* Assert */
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_ENABLE_DEQUEUE_ERR_EID);
 }
 
@@ -1070,7 +1071,7 @@ void Test_CF_DisableDequeueCmd_Success(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = chan_num;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_DisableDequeueCmd(&utbuf);
@@ -1081,9 +1082,9 @@ void Test_CF_DisableDequeueCmd_Success(void)
                   "CF_EnableDequeueCmd set dequeue_enabled to %d and should be 0 (barg = 0))",
                   chan->config.dequeue_enabled);
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_DISABLE_DEQUEUE_INF_EID);
@@ -1101,14 +1102,14 @@ void Test_CF_DisableDequeueCmd_Failure(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandErrCounter = 0;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = 0;
 
     /* Act */
     CF_DisableDequeueCmd(&utbuf);
 
     /* Assert */
     /* Assert for CF_DoFreezeThaw */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
     UT_CF_AssertEventID(CF_CMD_DISABLE_DEQUEUE_ERR_EID);
 }
 
@@ -1136,14 +1137,14 @@ void Test_CF_EnablePolldirCmd_InvalidChannel(void)
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
     data->PollDirIndx   = CF_ALL_POLLDIRS;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_EnableDirPollingCmd(&utbuf);
 
     /* Assert */
     UtAssert_BOOL_FALSE(PdConfig->enabled);
-    UtAssert_UINT16_EQ(CF_AppData.CommandErrCounter, initial_hk_err_counter + 1);
+    UtAssert_UINT16_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, initial_hk_err_counter + 1);
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 2);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
@@ -1168,14 +1169,14 @@ void Test_CF_EnablePolldirCmd_AllPollDirs(void)
     data->ChannelSelect = UT_CFDP_CHANNEL;
     data->PollDirIndx   = CF_ALL_POLLDIRS;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_EnableDirPollingCmd(&utbuf);
 
     /* Assert */
     UtAssert_BOOL_TRUE(PdConfig->enabled);
-    UtAssert_UINT16_EQ(CF_AppData.CommandCounter, initial_hk_cmd_counter + 1);
+    UtAssert_UINT16_EQ(CF_AppData.HkTlm.Payload.CommandCounter, initial_hk_cmd_counter + 1);
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENABLE_POLLDIR_INF_EID);
@@ -1203,7 +1204,7 @@ void Test_CF_EnablePolldirCmd_SuccessWhenActionSuccess(void)
     /* Arrange unstubbable: CF_DoEnableDisablePolldir */
     data->PollDirIndx = polldir;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_EnableDirPollingCmd(&utbuf);
@@ -1216,9 +1217,9 @@ void Test_CF_EnablePolldirCmd_SuccessWhenActionSuccess(void)
                   polldir,
                   PdConfig->enabled);
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UT_CF_AssertEventID(CF_CMD_ENABLE_POLLDIR_INF_EID);
 }
@@ -1241,7 +1242,7 @@ void Test_CF_EnablePolldirCmd_FailWhenActionFail(void)
     /* Arrange unstubbable: CF_DoEnableDisablePolldir */
     data->PollDirIndx = error_polldir;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_EnableDirPollingCmd(&utbuf);
@@ -1249,9 +1250,9 @@ void Test_CF_EnablePolldirCmd_FailWhenActionFail(void)
     /* Assert */
     /* Assert for CF_DoEnableDisablePolldir */
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
-                  "CF_AppData.CommandErrCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandErrCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandErrCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandErrCounter,
                   initial_hk_err_counter);
     UT_CF_AssertEventID(CF_CMD_ENABLE_POLLDIR_ERR_EID);
 }
@@ -1280,14 +1281,14 @@ void Test_CF_DisablePolldirCmd_InvalidChannel(void)
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
     data->PollDirIndx   = CF_ALL_POLLDIRS;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_DisableDirPollingCmd(&utbuf);
 
     /* Assert */
     UtAssert_BOOL_TRUE(PdConfig->enabled);
-    UtAssert_UINT16_EQ(CF_AppData.CommandErrCounter, initial_hk_err_counter + 1);
+    UtAssert_UINT16_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, initial_hk_err_counter + 1);
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 2);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
@@ -1312,14 +1313,14 @@ void Test_CF_DisablePolldirCmd_AllPollDirs(void)
     data->ChannelSelect = UT_CFDP_CHANNEL;
     data->PollDirIndx   = CF_ALL_POLLDIRS;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_DisableDirPollingCmd(&utbuf);
 
     /* Assert */
     UtAssert_BOOL_FALSE(PdConfig->enabled);
-    UtAssert_UINT16_EQ(CF_AppData.CommandCounter, initial_hk_cmd_counter + 1);
+    UtAssert_UINT16_EQ(CF_AppData.HkTlm.Payload.CommandCounter, initial_hk_cmd_counter + 1);
 
     UT_CF_AssertEventID(CF_CMD_DISABLE_POLLDIR_INF_EID);
 }
@@ -1343,7 +1344,7 @@ void Test_CF_DisablePolldirCmd_SuccessWhenActionSuccess(void)
     /* Arrange unstubbable: CF_DoEnableDisablePolldir */
     data->PollDirIndx = polldir;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_DisableDirPollingCmd(&utbuf);
@@ -1356,9 +1357,9 @@ void Test_CF_DisablePolldirCmd_SuccessWhenActionSuccess(void)
                   polldir,
                   chan->config.polldir[polldir].enabled);
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
-                  "CF_AppData.CommandCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandCounter == (uint16)(initial_hk_cmd_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandCounter,
                   initial_hk_cmd_counter);
     UT_CF_AssertEventID(CF_CMD_DISABLE_POLLDIR_INF_EID);
 }
@@ -1381,7 +1382,7 @@ void Test_CF_DisablePolldirCmd_FailWhenActionFail(void)
     /* Arrange unstubbable: CF_DoEnableDisablePolldir */
     data->PollDirIndx = error_polldir;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_DisableDirPollingCmd(&utbuf);
@@ -1389,9 +1390,9 @@ void Test_CF_DisablePolldirCmd_FailWhenActionFail(void)
     /* Assert */
     /* Assert for CF_DoEnableDisablePolldir */
     /* Assert for incremented counter*/
-    UtAssert_True(CF_AppData.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
-                  "CF_AppData.CommandErrCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandErrCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandErrCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandErrCounter,
                   initial_hk_err_counter);
     UT_CF_AssertEventID(CF_CMD_DISABLE_POLLDIR_ERR_EID);
 }
@@ -1413,13 +1414,13 @@ void Test_CF_PurgeQueueCmd_InvalidChannel(void)
 
     data->ChannelSelect = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_PurgeQueueCmd(&utbuf);
 
     /* Assert */
-    UtAssert_UINT16_EQ(CF_AppData.CommandErrCounter, initial_hk_err_counter + 1);
+    UtAssert_UINT16_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, initial_hk_err_counter + 1);
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 2);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
@@ -1443,7 +1444,7 @@ void Test_CF_PurgeQueueCmd_FailWhenActionFail(void)
     /* Arrange unstubbable: CF_DoPurgeQueue */
     data->QueueSelect = error_purge;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_PurgeQueueCmd(&utbuf);
@@ -1451,9 +1452,9 @@ void Test_CF_PurgeQueueCmd_FailWhenActionFail(void)
     /* Assert */
     /* Assert for CF_DoEnableDisablePolldir */
     /* Assert for incremented counter */
-    UtAssert_True(CF_AppData.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
-                  "CF_AppData.CommandErrCounter is %d and should be 1 more than %d",
-                  CF_AppData.CommandErrCounter,
+    UtAssert_True(CF_AppData.HkTlm.Payload.CommandErrCounter == (uint16)(initial_hk_err_counter + 1),
+                  "CF_AppData.HkTlm.Payload.CommandErrCounter is %d and should be 1 more than %d",
+                  CF_AppData.HkTlm.Payload.CommandErrCounter,
                   initial_hk_err_counter);
     UT_CF_AssertEventID(CF_CMD_PURGE_ARG_ERR_EID);
     UT_CF_AssertEventID(CF_CMD_PURGE_QUEUE_ERR_EID);
@@ -1471,7 +1472,7 @@ void Test_CF_PurgeQueueCmd_SuccessWhenActionSuccess(void)
     /* Arrange unstubbable: CF_DoChanAction */
     data->ChannelSelect = chan_num;
 
-    CF_AppData.CommandCounter = 0;
+    CF_AppData.HkTlm.Payload.CommandCounter = 0;
 
     /* this causes the callback to be invoked */
     UT_SetHandlerFunction(UT_KEY(CF_CList_Traverse), UT_AltHandler_CF_CList_Traverse_InvokeCb, NULL);
@@ -1482,7 +1483,7 @@ void Test_CF_PurgeQueueCmd_SuccessWhenActionSuccess(void)
     /* Assert */
     /* Assert for CF_DoEnableDisablePolldir */
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_PURGE_QUEUE_INF_EID);
 }
@@ -1505,7 +1506,7 @@ void Test_CF_WriteQueueCmd_When_chan_Eq_CF_NUM_CAHNNELS_SendEventAndRejectComman
     /* invalid channel */
     wq->chan_num = UT_CFDP_INVALID_CHANNEL;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1514,7 +1515,7 @@ void Test_CF_WriteQueueCmd_When_chan_Eq_CF_NUM_CAHNNELS_SendEventAndRejectComman
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_WhenUpAndPendingQueueSendEventAndRejectCommand(void)
@@ -1533,7 +1534,7 @@ void Test_CF_WriteQueueCmd_WhenUpAndPendingQueueSendEventAndRejectCommand(void)
     wq->dir_type = CF_DirectionType_up;
     wq->queue    = CF_QueueSelect_Pending;
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1543,7 +1544,7 @@ void Test_CF_WriteQueueCmd_WhenUpAndPendingQueueSendEventAndRejectCommand(void)
     UT_CF_AssertEventID(CF_CMD_WQ_ARGS_ERR_EID);
 
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_Is_type_up_And_queue_IsNot_q_pend_SendEventAndRejectCommand(
@@ -1574,7 +1575,7 @@ void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_Is_type_up_And_queue_
                      sizeof(context_CF_WrappedOpenCreate),
                      false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1586,7 +1587,7 @@ void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_Is_type_up_And_queue_
     UT_CF_AssertEventID(CF_CMD_WQ_OPEN_ERR_EID);
 
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_IsNot_type_up_And_queue_Is_q_pend_SendEventAndRejectCommand(
@@ -1617,7 +1618,7 @@ void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_IsNot_type_up_And_que
                      sizeof(context_CF_WrappedOpenCreate),
                      false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1629,7 +1630,7 @@ void Test_CF_WriteQueueCmd_When_CF_WrappedCreat_Fails_type_IsNot_type_up_And_que
     UT_CF_AssertEventID(CF_CMD_WQ_OPEN_ERR_EID);
 
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_wq_IsAllAnd_queue_IsAll_fd_Is_0_Call_CF_WrappedClose_SendEventCloseAndRejectCommandWhen_CF_WriteTxnQueueDataToFile_Fails(
@@ -1662,7 +1663,7 @@ void Test_CF_WriteQueueCmd_When_wq_IsAllAnd_queue_IsAll_fd_Is_0_Call_CF_WrappedC
                      false);
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1673,7 +1674,7 @@ void Test_CF_WriteQueueCmd_When_wq_IsAllAnd_queue_IsAll_fd_Is_0_Call_CF_WrappedC
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEQ_RX_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WriteTxnQueueDataToFile_FailsAnd_wq_IsUpAnd_queue_IsActive_fd_IsPositive_Call_CF_WrappedClose_SendEventClosesAndRejectCommand(
@@ -1709,7 +1710,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteTxnQueueDataToFile_FailsAnd_wq_IsUpAnd_q
 
     UT_SetDataBuffer(UT_KEY(CF_WrappedClose), &context_CF_WrappedClose_fd, sizeof(context_CF_WrappedClose_fd), false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1720,7 +1721,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteTxnQueueDataToFile_FailsAnd_wq_IsUpAnd_q
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEQ_RX_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsUpAnd_queue_IsHistory_fd_IsPositive_Call_CF_WrappedClose_SendEventCloseAndRejectCommand(
@@ -1756,7 +1757,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsUpA
 
     UT_SetDataBuffer(UT_KEY(CF_WrappedClose), &context_CF_WrappedClose_fd, sizeof(context_CF_WrappedClose_fd), false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1767,7 +1768,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsUpA
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEHIST_RX_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WriteHistoryDataToFile_FailsOnFirstCallAnd_wq_IsDownAnd_queue_IsActive_fd_IsPositive_Call_CF_WrappedClose_SendEventCloseAndRejectCommand(
@@ -1803,7 +1804,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryDataToFile_FailsOnFirstCallAnd_wq
 
     UT_SetDataBuffer(UT_KEY(CF_WrappedClose), &context_CF_WrappedClose_fd, sizeof(context_CF_WrappedClose_fd), false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1814,7 +1815,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryDataToFile_FailsOnFirstCallAnd_wq
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEQ_TX_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDownAnd_queue_IsPend_fd_IsPositive_Call_CF_WrappedClose_SendEventCloseAndRejectCommand(
@@ -1850,7 +1851,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDow
 
     UT_SetDataBuffer(UT_KEY(CF_WrappedClose), &context_CF_WrappedClose_fd, sizeof(context_CF_WrappedClose_fd), false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1861,7 +1862,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDow
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEQ_PEND_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDownAnd_queue_IsHistory_fd_IsPositive_Call_CF_WrappedClose_SendEventCloseAndRejectCommand(
@@ -1897,7 +1898,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDow
 
     UT_SetDataBuffer(UT_KEY(CF_WrappedClose), &context_CF_WrappedClose_fd, sizeof(context_CF_WrappedClose_fd), false);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1908,7 +1909,7 @@ void Test_CF_WriteQueueCmd_When_CF_WriteHistoryQueueDataToFile_FailsAnd_wq_IsDow
     UT_CF_AssertEventID(CF_CMD_WQ_WRITEHIST_TX_ERR_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_All(void)
@@ -1939,7 +1940,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_All(void)
     /* valid result from CF_WriteHistoryQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteHistoryQueueDataToFile), forced_return_CF_WriteHistoryQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1951,7 +1952,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_All(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_History(void)
@@ -1978,7 +1979,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_History(void)
     /* valid result from CF_WriteHistoryQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteHistoryQueueDataToFile), forced_return_CF_WriteHistoryQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -1990,7 +1991,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_History(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Active(void)
@@ -2017,7 +2018,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Active(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2029,7 +2030,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Active(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Pend(void)
@@ -2056,7 +2057,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Pend(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2068,7 +2069,7 @@ void Test_CF_WriteQueueCmd_Success_type_AllAnd_q_Pend(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_All(void)
@@ -2099,7 +2100,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_All(void)
     /* valid result from CF_WriteHistoryQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteHistoryQueueDataToFile), forced_return_CF_WriteHistoryQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2111,7 +2112,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_All(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_History(void)
@@ -2138,7 +2139,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_History(void)
     /* valid result from CF_WriteHistoryQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteHistoryQueueDataToFile), forced_return_CF_WriteHistoryQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2150,7 +2151,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_History(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_Active(void)
@@ -2177,7 +2178,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_Active(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2189,7 +2190,7 @@ void Test_CF_WriteQueueCmd_Success_type_UpAnd_q_Active(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 /* Test_CF_WriteQueueCmd_Success_type_UpAnd_q_Pend IS an error and is handled by a previous test */
@@ -2218,7 +2219,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_All(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2230,7 +2231,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_All(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_History(void)
@@ -2257,7 +2258,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_History(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2269,7 +2270,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_History(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Active(void)
@@ -2296,7 +2297,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Active(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2308,7 +2309,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Active(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Pend(void)
@@ -2335,7 +2336,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Pend(void)
     /* valid result from CF_WriteTxnQueueDataToFile */
     UT_SetDefaultReturnValue(UT_KEY(CF_WriteTxnQueueDataToFile), forced_return_CF_WriteTxnQueueDataToFile);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_WriteQueueCmd(&utbuf);
@@ -2347,7 +2348,7 @@ void Test_CF_WriteQueueCmd_Success_type_DownAnd_q_Pend(void)
     UT_CF_AssertEventID(CF_CMD_WQ_INF_EID);
     UtAssert_STUB_COUNT(CF_WrappedClose, 1);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 /*******************************************************************************
@@ -2380,7 +2381,7 @@ void Test_CF_SetParamCmd_Nominal(void)
 
         UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
         UT_CF_AssertEventID(CF_CMD_GETSET1_INF_EID);
-        UtAssert_UINT32_EQ(CF_AppData.CommandCounter, ++expected_count);
+        UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, ++expected_count);
     }
 
     /* each of the config parameters should have actually been set to a different value */
@@ -2411,7 +2412,7 @@ void Test_CF_SetParamCmd_BadParam(void)
     UtAssert_VOIDCALL(CF_SetParamCmd(&utbuf));
 
     UT_CF_AssertEventID(CF_CMD_GETSET_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     /* Bad param ID (high)*/
     UT_CF_ResetEventCapture();
@@ -2422,7 +2423,7 @@ void Test_CF_SetParamCmd_BadParam(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_GETSET_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 
     /* Bad channel ID */
     UT_CF_ResetEventCapture();
@@ -2433,7 +2434,7 @@ void Test_CF_SetParamCmd_BadParam(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 3);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 3);
 }
 
 void Test_CF_SetParamCmd_ValidateChunkSize(void)
@@ -2451,8 +2452,8 @@ void Test_CF_SetParamCmd_ValidateChunkSize(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_GETSET_VALIDATE_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 0);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 0);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     /* Validation fail, chunk size too high */
     UT_CF_ResetEventCapture();
@@ -2464,8 +2465,8 @@ void Test_CF_SetParamCmd_ValidateChunkSize(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_GETSET_VALIDATE_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 0);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 0);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 
     /* Validation success, chunk size max */
     UT_CF_ResetEventCapture();
@@ -2477,8 +2478,8 @@ void Test_CF_SetParamCmd_ValidateChunkSize(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_GETSET1_INF_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 }
 
 void Test_CF_SetParamCmd_ValidateMaxMsgs(void)
@@ -2498,8 +2499,8 @@ void Test_CF_SetParamCmd_ValidateMaxMsgs(void)
     UtAssert_VOIDCALL(CF_SetParamCmd(&utbuf));
 
     UT_CF_AssertEventID(CF_CMD_GETSET_VALIDATE_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 0);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 0);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     /* Validation success: unlimited msgs with sem */
     UT_CF_ResetEventCapture();
@@ -2508,8 +2509,8 @@ void Test_CF_SetParamCmd_ValidateMaxMsgs(void)
     UtAssert_VOIDCALL(CF_SetParamCmd(&utbuf));
 
     UT_CF_AssertEventID(CF_CMD_GETSET1_INF_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 1);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     /* Validation success: limited msgs with sem */
     UT_CF_ResetEventCapture();
@@ -2519,8 +2520,8 @@ void Test_CF_SetParamCmd_ValidateMaxMsgs(void)
     UtAssert_VOIDCALL(CF_SetParamCmd(&utbuf));
 
     UT_CF_AssertEventID(CF_CMD_GETSET1_INF_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, 2);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 }
 
 /*******************************************************************************
@@ -2550,7 +2551,7 @@ void Test_CF_GetParamCmd_Nominal(void)
 
         UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
         UT_CF_AssertEventID(CF_CMD_GETSET2_INF_EID);
-        UtAssert_UINT32_EQ(CF_AppData.CommandCounter, ++expected_count);
+        UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, ++expected_count);
     }
 }
 
@@ -2567,7 +2568,7 @@ void Test_CF_GetParamCmd_BadParam(void)
     UtAssert_VOIDCALL(CF_GetParamCmd(&utbuf));
 
     UT_CF_AssertEventID(CF_CMD_GETSET_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 1);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 1);
 
     /* Bad param ID (high)*/
     UT_CF_ResetEventCapture();
@@ -2578,7 +2579,7 @@ void Test_CF_GetParamCmd_BadParam(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_GETSET_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 2);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 2);
 
     /* Bad channel ID */
     UT_CF_ResetEventCapture();
@@ -2589,7 +2590,7 @@ void Test_CF_GetParamCmd_BadParam(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_CHAN_PARAM_ERR_EID);
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, 3);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, 3);
 }
 
 /*******************************************************************************
@@ -2612,7 +2613,7 @@ void Test_CF_EnableEngineCmd_WithEngineNotEnableInitSuccessAndIncrementCmdCounte
 
     UT_SetDefaultReturnValue(UT_KEY(CF_CFDP_InitEngine), forced_return_CF_CFDP_InitEngine);
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_EnableEngineCmd(&utbuf);
@@ -2622,7 +2623,7 @@ void Test_CF_EnableEngineCmd_WithEngineNotEnableInitSuccessAndIncrementCmdCounte
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENABLE_ENGINE_INF_EID);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_EnableEngineCmd_WithEngineNotEnableFailsInitSendEventAndIncrementErrCounter(void)
@@ -2638,7 +2639,7 @@ void Test_CF_EnableEngineCmd_WithEngineNotEnableFailsInitSendEventAndIncrementEr
 
     UT_SetDefaultReturnValue(UT_KEY(CF_CFDP_InitEngine), CFE_STATUS_EXTERNAL_RESOURCE_FAIL);
 
-    CF_AppData.CommandErrCounter = initial_hk_err_counter;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = initial_hk_err_counter;
 
     /* Act */
     CF_EnableEngineCmd(&utbuf);
@@ -2648,7 +2649,7 @@ void Test_CF_EnableEngineCmd_WithEngineNotEnableFailsInitSendEventAndIncrementEr
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENABLE_ENGINE_ERR_EID);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandErrCounter, (initial_hk_err_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_EnableEngineCmd_WithEngineEnableFailsSendEventAndIncrementCmdCounter(void)
@@ -2662,7 +2663,7 @@ void Test_CF_EnableEngineCmd_WithEngineEnableFailsSendEventAndIncrementCmdCounte
 
     engine_ptr->enabled = true;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_EnableEngineCmd(&utbuf);
@@ -2672,7 +2673,7 @@ void Test_CF_EnableEngineCmd_WithEngineEnableFailsSendEventAndIncrementCmdCounte
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENG_ALREADY_ENA_INF_EID);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 /*******************************************************************************
@@ -2692,7 +2693,7 @@ void Test_CF_DisableEngineCmd_SuccessWhenEngineEnabledAndIncrementCmdCounter(voi
 
     engine_ptr->enabled = true;
 
-    CF_AppData.CommandCounter = initial_hk_cmd_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_cmd_counter;
 
     /* Act */
     CF_DisableEngineCmd(&utbuf);
@@ -2703,7 +2704,7 @@ void Test_CF_DisableEngineCmd_SuccessWhenEngineEnabledAndIncrementCmdCounter(voi
     UT_CF_AssertEventID(CF_CMD_DISABLE_ENGINE_INF_EID);
 
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_cmd_counter + 1) & 0xFFFF);
 }
 
 void Test_CF_DisableEngineCmd_WhenEngineDisabledAndIncrementCmdCounter(void)
@@ -2717,7 +2718,7 @@ void Test_CF_DisableEngineCmd_WhenEngineDisabledAndIncrementCmdCounter(void)
 
     engine_ptr->enabled = false;
 
-    CF_AppData.CommandCounter = initial_hk_counter;
+    CF_AppData.HkTlm.Payload.CommandCounter = initial_hk_counter;
 
     /* Act */
     CF_DisableEngineCmd(&utbuf);
@@ -2727,7 +2728,7 @@ void Test_CF_DisableEngineCmd_WhenEngineDisabledAndIncrementCmdCounter(void)
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_ENG_ALREADY_DIS_INF_EID);
     /* Assert for incremented counter */
-    UtAssert_UINT32_EQ(CF_AppData.CommandCounter, (initial_hk_counter + 1) & 0xFFFF);
+    UtAssert_UINT32_EQ(CF_AppData.HkTlm.Payload.CommandCounter, (initial_hk_counter + 1) & 0xFFFF);
 }
 
 /*******************************************************************************
@@ -2746,8 +2747,8 @@ void Test_CF_SendHkCmd_Nominal(void)
     CFE_SB_Buffer_t *sb_buf = &buf.sb;
 
     memset(&buf, 0xFF, sizeof(buf));
-    CF_AppData.CommandCounter    = 10;
-    CF_AppData.CommandErrCounter = 20;
+    CF_AppData.HkTlm.Payload.CommandCounter    = 10;
+    CF_AppData.HkTlm.Payload.CommandErrCounter = 20;
     UT_SetDataBuffer(UT_KEY(CFE_SB_AllocateMessageBuffer), &sb_buf, sizeof(sb_buf), false);
 
     /* Act */
@@ -2756,8 +2757,8 @@ void Test_CF_SendHkCmd_Nominal(void)
     /* Assert */
     UtAssert_STUB_COUNT(CFE_MSG_Init, 1);
     UtAssert_STUB_COUNT(CFE_SB_TransmitBuffer, 1);
-    UtAssert_UINT8_EQ(buf.hk.Payload.CommandCounter, CF_AppData.CommandCounter);
-    UtAssert_UINT8_EQ(buf.hk.Payload.CommandErrCounter, CF_AppData.CommandErrCounter);
+    UtAssert_UINT8_EQ(buf.hk.Payload.CommandCounter, CF_AppData.HkTlm.Payload.CommandCounter);
+    UtAssert_UINT8_EQ(buf.hk.Payload.CommandErrCounter, CF_AppData.HkTlm.Payload.CommandErrCounter);
 }
 
 void Test_CF_SendHkCmd_NoBuffers(void)

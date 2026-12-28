@@ -86,8 +86,7 @@ typedef struct
 {
     uint32 RunStatus;
 
-    uint8            CommandCounter;
-    uint8            CommandErrCounter;
+    CF_HkPacket_t    HkTlm;
     CFE_SB_PipeId_t  CmdPipe;
     CFE_TBL_Handle_t config_handle;
 
