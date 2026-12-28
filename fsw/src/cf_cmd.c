@@ -543,7 +543,7 @@ CFE_Status_t CF_NoopCmd(const CF_NoopCmd_t *msg)
                       CF_REVISION,
                       CF_MISSION_REV);
 
-    ++CF_AppData.counters.cmd;
+    ++CF_AppData.CommandCounter;
 
     return CFE_SUCCESS;
 }
@@ -663,7 +663,7 @@ CFE_Status_t CF_ResetCountersCmd(const CF_ResetCountersCmd_t *msg)
                           CFE_EVS_EventType_ERROR,
                           "CF: Received RESET COUNTERS command with invalid parameter %d",
                           (int)data->ResetType);
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
     else
     {
@@ -674,7 +674,7 @@ CFE_Status_t CF_ResetCountersCmd(const CF_ResetCountersCmd_t *msg)
 
         /* Incrementing the command counter FIRST -- this way, if the reset includes
          * the command counter, then it will be left at 0 rather than 1. */
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
 
         CF_ForEachChannel(CF_GetEngine(), CF_ResetCounters_ChanActionImpl, &ctxt);
     }
@@ -708,7 +708,7 @@ CFE_Status_t CF_TxFileCmd(const CF_TxFileCmd_t *msg)
                           CF_ChannelSelect_AsInt(tx->chan_num),
                           (unsigned int)tx->cfdp_class,
                           (unsigned int)tx->keep);
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
     else
     {
@@ -724,12 +724,12 @@ CFE_Status_t CF_TxFileCmd(const CF_TxFileCmd_t *msg)
             CFE_EVS_SendEvent(CF_CMD_TX_FILE_INF_EID,
                               CFE_EVS_EventType_INFORMATION,
                               "CF: file transfer successfully initiated");
-            ++CF_AppData.counters.cmd;
+            ++CF_AppData.CommandCounter;
         }
         else
         {
             CFE_EVS_SendEvent(CF_CMD_TX_FILE_ERR_EID, CFE_EVS_EventType_ERROR, "CF: file transfer initiation failed");
-            ++CF_AppData.counters.err;
+            ++CF_AppData.CommandErrCounter;
         }
     }
 
@@ -762,7 +762,7 @@ CFE_Status_t CF_PlaybackDirCmd(const CF_PlaybackDirCmd_t *msg)
                           CF_ChannelSelect_AsInt(tx->chan_num),
                           (unsigned int)tx->cfdp_class,
                           (unsigned int)tx->keep);
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
     else
     {
@@ -778,14 +778,14 @@ CFE_Status_t CF_PlaybackDirCmd(const CF_PlaybackDirCmd_t *msg)
             CFE_EVS_SendEvent(CF_CMD_PLAYBACK_DIR_INF_EID,
                               CFE_EVS_EventType_INFORMATION,
                               "CF: directory playback initiation successful");
-            ++CF_AppData.counters.cmd;
+            ++CF_AppData.CommandCounter;
         }
         else
         {
             CFE_EVS_SendEvent(CF_CMD_PLAYBACK_DIR_ERR_EID,
                               CFE_EVS_EventType_ERROR,
                               "CF: directory playback initiation failed");
-            ++CF_AppData.counters.err;
+            ++CF_AppData.CommandErrCounter;
         }
     }
 
@@ -826,12 +826,12 @@ CFE_Status_t CF_FreezeCmd(const CF_FreezeCmd_t *msg)
     if (barg.ga.TotalCount > 0)
     {
         CFE_EVS_SendEvent(CF_CMD_FREEZE_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: freeze successful");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_FREEZE_ERR_EID, CFE_EVS_EventType_ERROR, "CF: freeze cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -859,12 +859,12 @@ CFE_Status_t CF_ThawCmd(const CF_ThawCmd_t *msg)
     if (barg.ga.TotalCount > 0)
     {
         CFE_EVS_SendEvent(CF_CMD_THAW_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: thaw successful");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_THAW_ERR_EID, CFE_EVS_EventType_ERROR, "CF: thaw cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -910,7 +910,7 @@ void CF_SuspRes_CommonHandler(const char *action_str, const CF_Transaction_Paylo
                           CFE_EVS_EventType_ERROR,
                           "CF: %s cmd: no transaction found",
                           action_str);
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
     else if (count == args.noop_count)
     {
@@ -920,7 +920,7 @@ void CF_SuspRes_CommonHandler(const char *action_str, const CF_Transaction_Paylo
                           "CF: %s cmd: setting suspend flag to current value of %d",
                           action_str,
                           (int)is_suspend);
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
@@ -929,7 +929,7 @@ void CF_SuspRes_CommonHandler(const char *action_str, const CF_Transaction_Paylo
                           "CF: %s cmd: set suspend flag to %d",
                           action_str,
                           (int)is_suspend);
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
 }
 
@@ -988,13 +988,13 @@ CFE_Status_t CF_CancelCmd(const CF_CancelCmd_t *msg)
         CFE_EVS_SendEvent(CF_CMD_CANCEL_INF_EID,
                           CFE_EVS_EventType_INFORMATION,
                           "CF: cancel transaction successfully initiated");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         /* No transaction was matched for the given combination of chan + eid + ts  */
         CFE_EVS_SendEvent(CF_CMD_CANCEL_CHAN_ERR_EID, CFE_EVS_EventType_ERROR, "CF: cancel cmd: no transaction found");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1027,7 +1027,7 @@ CFE_Status_t CF_AbandonCmd(const CF_AbandonCmd_t *msg)
     if (count > 0)
     {
         CFE_EVS_SendEvent(CF_CMD_ABANDON_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: abandon successful");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
@@ -1035,7 +1035,7 @@ CFE_Status_t CF_AbandonCmd(const CF_AbandonCmd_t *msg)
         CFE_EVS_SendEvent(CF_CMD_ABANDON_CHAN_ERR_EID,
                           CFE_EVS_EventType_ERROR,
                           "CF: abandon cmd: no transaction found");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1075,12 +1075,12 @@ CFE_Status_t CF_EnableDequeueCmd(const CF_EnableDequeueCmd_t *msg)
     if (barg.ga.TotalCount > 0)
     {
         CFE_EVS_SendEvent(CF_CMD_ENABLE_DEQUEUE_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: dequeue enabled");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_ENABLE_DEQUEUE_ERR_EID, CFE_EVS_EventType_ERROR, "CF: enable dequeue cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1108,12 +1108,12 @@ CFE_Status_t CF_DisableDequeueCmd(const CF_DisableDequeueCmd_t *msg)
     if (barg.ga.TotalCount > 0)
     {
         CFE_EVS_SendEvent(CF_CMD_DISABLE_DEQUEUE_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: dequeue disabled");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_DISABLE_DEQUEUE_ERR_EID, CFE_EVS_EventType_ERROR, "CF: disable dequeue cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1222,14 +1222,14 @@ CFE_Status_t CF_EnableDirPollingCmd(const CF_EnableDirPollingCmd_t *msg)
         CFE_EVS_SendEvent(CF_CMD_ENABLE_POLLDIR_INF_EID,
                           CFE_EVS_EventType_INFORMATION,
                           "CF: enabled polling directory");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_ENABLE_POLLDIR_ERR_EID,
                           CFE_EVS_EventType_ERROR,
                           "CF: enable polling directory cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1253,14 +1253,14 @@ CFE_Status_t CF_DisableDirPollingCmd(const CF_DisableDirPollingCmd_t *msg)
         CFE_EVS_SendEvent(CF_CMD_DISABLE_POLLDIR_INF_EID,
                           CFE_EVS_EventType_INFORMATION,
                           "CF: disabled polling directory");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_DISABLE_POLLDIR_ERR_EID,
                           CFE_EVS_EventType_ERROR,
                           "CF: disable polling directory cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1387,12 +1387,12 @@ CFE_Status_t CF_PurgeQueueCmd(const CF_PurgeQueueCmd_t *msg)
                           CFE_EVS_EventType_INFORMATION,
                           "CF: %u queue(s) purged",
                           (unsigned int)ctxt.ga.TotalCount);
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
         CFE_EVS_SendEvent(CF_CMD_PURGE_QUEUE_ERR_EID, CFE_EVS_EventType_ERROR, "CF: purge queue cmd failed");
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
     }
 
     return CFE_SUCCESS;
@@ -1689,12 +1689,12 @@ CFE_Status_t CF_WriteQueueCmd(const CF_WriteQueueCmd_t *msg)
 
     if (status == CFE_SUCCESS)
     {
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
         CFE_EVS_SendEvent(CF_CMD_WQ_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: write queue successful");
     }
     else
     {
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
         /* all pertinent event(s) should have already been sent */
     }
 
@@ -2014,11 +2014,11 @@ CF_GetSetParam_CommonHandler(bool is_set, CF_GetSet_ValueID_t param_id, uint32 v
      * (note this is unlikely to have some channels work and some not) */
     if (ctxt.ga.SuccessCount != 0)
     {
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
     else
     {
-        ++CF_AppData.counters.err;
+        ++CF_AppData.CommandErrCounter;
 
         /* check if the failure was due to key, NOT channel ID */
         if (count != 0)
@@ -2093,14 +2093,14 @@ CFE_Status_t CF_EnableEngineCmd(const CF_EnableEngineCmd_t *msg)
         if (CF_CFDP_InitEngine(engine) == CFE_SUCCESS)
         {
             CFE_EVS_SendEvent(CF_CMD_ENABLE_ENGINE_INF_EID, CFE_EVS_EventType_INFORMATION, "CF: enabled CFDP engine");
-            ++CF_AppData.counters.cmd;
+            ++CF_AppData.CommandCounter;
         }
         else
         {
             CFE_EVS_SendEvent(CF_CMD_ENABLE_ENGINE_ERR_EID,
                               CFE_EVS_EventType_ERROR,
                               "CF: failed to re-initialize and enable CFDP engine");
-            ++CF_AppData.counters.err;
+            ++CF_AppData.CommandErrCounter;
         }
     }
     else
@@ -2108,7 +2108,7 @@ CFE_Status_t CF_EnableEngineCmd(const CF_EnableEngineCmd_t *msg)
         CFE_EVS_SendEvent(CF_CMD_ENG_ALREADY_ENA_INF_EID,
                           CFE_EVS_EventType_INFORMATION,
                           "CF: received enable engine command while engine already enabled");
-        ++CF_AppData.counters.cmd;
+        ++CF_AppData.CommandCounter;
     }
 
     return CFE_SUCCESS;
@@ -2137,7 +2137,7 @@ CFE_Status_t CF_DisableEngineCmd(const CF_DisableEngineCmd_t *msg)
                           "CF: received disable engine command while engine already disabled");
     }
 
-    ++CF_AppData.counters.cmd;
+    ++CF_AppData.CommandCounter;
 
     return CFE_SUCCESS;
 }
