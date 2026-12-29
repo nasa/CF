@@ -1445,6 +1445,7 @@ void Test_CF_CFDP_RecycleTransaction(void)
     txn->chunks            = &cl;
     UtAssert_VOIDCALL(CF_CFDP_RecycleTransaction(txn));
     UtAssert_NULL(txn->chunks);
+    UtAssert_STUB_COUNT(CF_ChunkListReset, 1);
 
     /* repeat but fail to get list head */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, NULL, NULL, &txn, NULL);
