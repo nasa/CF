@@ -97,10 +97,10 @@
        <IntegerDataEncoding sizeInBits="8" encoding="unsigned" />
      </EnumeratedDataType>
 
-     <EnumeratedDataType name="CFDP_Class">
+     <EnumeratedDataType name="CFDP_TransferType">
           <EnumerationList>
-            <Enumeration label="1" value="0" shortDescription="CFDP class 1 - Unreliable transfer" />
-            <Enumeration label="2" value="1" shortDescription="CFDP class 2 - Reliable transfer" />
+            <Enumeration label="Class1" value="0" shortDescription="CFDP class 1 - Unreliable transfer" />
+            <Enumeration label="Class2" value="1" shortDescription="CFDP class 2 - Reliable transfer" />
           </EnumerationList>
        <IntegerDataEncoding sizeInBits="8" encoding="unsigned" />
      </EnumeratedDataType>
@@ -141,7 +141,7 @@
        <EntryList>
          <Entry type="BASE_TYPES/uint32" name="interval_sec" shortDescription="number of seconds to wait before trying a new directory" />
          <Entry type="BASE_TYPES/uint8" name="priority" shortDescription="priority to use when placing transactions on the pending queue" />
-         <Entry type="CFDP_Class" name="cfdp_class" shortDescription="the CFDP class to send" />
+         <Entry type="CFDP_TransferType" name="cfdp_class" shortDescription="the CFDP class to send" />
          <Entry type="EntityId" name="dest_eid" shortDescription="destination entity id" />
          <Entry type="BASE_TYPES/PathName" name="src_dir" shortDescription="path to source dir" />
          <Entry type="BASE_TYPES/PathName" name="dst_dir" shortDescription="path to destination dir" />
@@ -409,7 +409,7 @@
 
       <ContainerDataType name="TxFile_Payload" shortDescription="Transmit file command structure">
         <EntryList>
-          <Entry name="cfdp_class" type="CFDP_Class" shortDescription="CFDP class: 0=class 1, 1=class 2" />
+          <Entry name="cfdp_class" type="CFDP_TransferType" shortDescription="CFDP class: 0=class 1, 1=class 2" />
           <Entry name="keep" type="EnableFlag" shortDescription="Keep file flag: 1=keep, else delete" />
           <Entry name="chan_num" type="ChannelSelect" shortDescription="Channel number" />
           <Entry name="priority" type="BASE_TYPES/uint8" shortDescription="Priority: 0=highest priority" />

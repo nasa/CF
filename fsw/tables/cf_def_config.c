@@ -46,13 +46,13 @@ CF_ConfigTable_t CF_config_table = {
           {              /* polling directory configuration for CF_MAX_POLLING_DIR_PER_CHAN */
             {
                 /* polling directory 0 */
-                5,               /* interval seconds */
-                25,              /* priority */
-                CF_CFDP_Class_2, /* class to send */
-                23,              /* destination entity id */
-                "/cf/poll_dir",  /* source directory */
-                "./poll_dir",    /* destination directory */
-                0                /* polling directory enable flag (1 = enabled) */
+                5,                           /* interval seconds */
+                25,                          /* priority */
+                CF_CFDP_TransferType_Class2, /* class to send */
+                23,                          /* destination entity id */
+                "/cf/poll_dir",              /* source directory */
+                "./poll_dir",                /* destination directory */
+                0                            /* polling directory enable flag (1 = enabled) */
             },
             {
                 0 /* zero fill unused polling directory slots */

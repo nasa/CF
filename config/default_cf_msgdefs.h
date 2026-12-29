@@ -389,7 +389,7 @@ typedef struct CF_SetParam_CompatPayload
  */
 typedef struct CF_TxFile_Payload
 {
-    CF_CFDP_Class_Enum_t cfdp_class;                        /**< \brief CFDP class: 0=class 1, 1=class 2 */
+    CF_CFDP_TransferType_Enum_t cfdp_class;                        /**< \brief CFDP class: 0=class 1, 1=class 2 */
     CF_EnableFlag_Enum_t keep;                              /**< \brief Keep file flag: 1=keep, else delete */
     CF_ChannelSelect_t   chan_num;                          /**< \brief Channel number */
     uint8                priority;                          /**< \brief Priority: 0=highest priority */
@@ -481,9 +481,9 @@ typedef struct CF_Transaction_CompatPayload
  * apply externally as well.  Notably this is a native-width type, and for
  * external cmd/tlm use it needs to be a fixed-width type.
  *
- * @sa #CF_CFDP_Class_Enum_t
+ * @sa #CF_CFDP_TransferType_Enum_t
  */
-typedef enum CF_CFDP_Class CF_CFDP_Class_t;
+typedef enum CF_CFDP_TransferType CF_CFDP_Class_t;
 
 /**
  * @brief Internal type (enum) for the CFDP value identifier.

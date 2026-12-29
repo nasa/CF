@@ -663,9 +663,10 @@
   \endverbatim
 
   The first parameter, \c cfdp_class, identifies whether the file will be transferred
-  using #CF_CFDP_Class_1 or #CF_CFDP_Class_2. For Class 1 transfers, CF will send the data
-  once and expect no feedback from the peer. Class 2 transfers are more reliable
-  and attempt to fill in data that may have been dropped on the first attempt.
+  using #CF_CFDP_TransferType_Class1 or #CF_CFDP_TransferType_Class2. For Class 1
+  transfers, CF will send the data once and expect no feedback from the peer. Class
+  2 transfers are more reliable and attempt to fill in data that may have been dropped
+  on the first attempt.
 
   The second parameter, \c keep, specifies whether the file will be deleted
   or preserved by CF after the transfer successfully completes. To have the file
@@ -733,10 +734,10 @@
   \endverbatim
 
   The first parameter, \c cfdp_class, identifies whether the files will be
-  transferred using #CF_CFDP_Class_1 or #CF_CFDP_Class_2. For Class 1 transfers, CF will
-  send the data once and expect no feedback from the peer. Class 2 transfers are
-  more reliable and attempt to fill in data that may have been dropped on the
-  first attempt.
+  transferred using #CF_CFDP_TransferType_Class1 or #CF_CFDP_TransferType_Class2.
+  For Class 1 transfers, CF will send the data once and expect no feedback from
+  the peer. Class 2 transfers are more reliable and attempt to fill in data
+  that may have been dropped on the first attempt.
 
   The second parameter, \c keep, specifies whether the files will be deleted
   or preserved by CF after the transfer successfully completes. To have the

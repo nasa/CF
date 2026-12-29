@@ -341,7 +341,8 @@ CF_Logical_PduBuffer_t *CF_CFDP_ConstructPduHeader(const CF_Transaction_t *txn,
         hdr->version   = 1;
         hdr->pdu_type  = (directive_code == 0);     /* set to '1' for file data PDU, '0' for a directive PDU */
         hdr->direction = (towards_sender != false); /* set to '1' for toward sender, '0' for toward receiver */
-        hdr->txm_mode  = (CF_CFDP_GetClass(txn) == CF_CFDP_Class_1); /* set to '1' for class 1 data, '0' for class 2 */
+        hdr->txm_mode =
+            (CF_CFDP_GetClass(txn) == CF_CFDP_TransferType_Class1); /* set to '1' for class 1 data, '0' for class 2 */
 
         /* choose the larger of the two EIDs to determine size */
         if (src_eid > dst_eid)
@@ -683,7 +684,7 @@ void CF_CFDP_SendNak(CF_Transaction_t *txn, CF_Logical_PduBuffer_t *ph)
 {
     CF_Logical_PduNak_t *nak;
 
-    CF_Assert(CF_CFDP_GetClass(txn) == CF_CFDP_Class_2);
+    CF_Assert(CF_CFDP_GetClass(txn) == CF_CFDP_TransferType_Class2);
 
     nak = &ph->int_header.nak;
 
@@ -1663,7 +1664,7 @@ void CF_CFDP_InitTxnTxFile(CF_Transaction_t *txn,
     txn->chan_ptr      = chan;
     txn->priority      = priority;
     txn->keep          = keep;
-    txn->reliable_mode = (cfdp_class == CF_CFDP_Class_2);
+    txn->reliable_mode = (cfdp_class == CF_CFDP_TransferType_Class2);
     txn->state         = txn->reliable_mode ? CF_TxnState_S2 : CF_TxnState_S1;
 }
 
