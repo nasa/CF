@@ -430,7 +430,7 @@ void Test_CF_TxFileCmd(void)
     /* nominal, all zero should pass checks, just calls CF_CFDP_TxFile */
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = UT_CFDP_CHANNEL;
-    msg->cfdp_class = CF_CFDP_Class_1;
+    msg->cfdp_class = CF_CFDP_TransferType_Class1;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 1);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
@@ -439,7 +439,7 @@ void Test_CF_TxFileCmd(void)
     UT_CF_ResetEventCapture();
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = UT_CFDP_CHANNEL;
-    msg->cfdp_class = CF_CFDP_Class_2;
+    msg->cfdp_class = CF_CFDP_TransferType_Class2;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 2);
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
@@ -475,7 +475,7 @@ void Test_CF_TxFileCmd(void)
     UT_CF_ResetEventCapture();
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = CF_ChannelSelect_FromInt(0);
-    msg->cfdp_class = CF_CFDP_Class_1;
+    msg->cfdp_class = CF_CFDP_TransferType_Class1;
     UtAssert_VOIDCALL(CF_TxFileCmd(&utbuf));
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UT_CF_AssertEventID(CF_CMD_BAD_PARAM_ERR_EID);
@@ -519,13 +519,13 @@ void Test_CF_PlaybackDirCmd(void)
     /* nominal, all zero should pass checks, just calls CF_CFDP_PlaybackDir */
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = UT_CFDP_CHANNEL;
-    msg->cfdp_class = CF_CFDP_Class_1;
+    msg->cfdp_class = CF_CFDP_TransferType_Class1;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 1);
 
     memset(msg, 0, sizeof(*msg));
     msg->chan_num   = UT_CFDP_CHANNEL;
-    msg->cfdp_class = CF_CFDP_Class_2;
+    msg->cfdp_class = CF_CFDP_TransferType_Class2;
     UtAssert_VOIDCALL(CF_PlaybackDirCmd(&utbuf));
     UtAssert_UINT32_EQ(CF_AppData.counters.cmd, 2);
 

@@ -144,9 +144,9 @@ static inline CF_Engine_t *CF_GetEngine(void)
  * @retval true if value is valid/acceptable
  * @retval false if value is invalid
  */
-static inline bool CF_IsValidClass(CF_CFDP_Class_Enum_t cv)
+static inline bool CF_IsValidClass(CF_CFDP_TransferType_Enum_t cv)
 {
-    return (cv == CF_CFDP_Class_1 || cv == CF_CFDP_Class_2);
+    return (cv == CF_CFDP_TransferType_Class1 || cv == CF_CFDP_TransferType_Class2);
 }
 
 /************************************************************************/

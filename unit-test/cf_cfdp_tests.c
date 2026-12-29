@@ -928,7 +928,7 @@ void Test_CF_CFDP_TxFile(void)
     UT_SetHandlerFunction(UT_KEY(CF_FindUnusedTransaction), UT_AltHandler_GenericPointerReturn, txn);
     UT_SetHandlerFunction(UT_KEY(CF_CList_Pop), UT_AltHandler_GenericPointerReturn, &chunk_wrap.cl_node);
     chan->cs[CF_Direction_TX] = &chunk_wrap.cl_node;
-    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_Class_1, 1, UT_CFDP_CHANNEL_PTR, 0, 1), 0);
+    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_TransferType_Class1, 1, UT_CFDP_CHANNEL_PTR, 0, 1), 0);
     UtAssert_STRINGBUF_EQ(dest, -1, history->fnames.dst_filename, sizeof(history->fnames.dst_filename));
     UtAssert_STRINGBUF_EQ(src, -1, history->fnames.src_filename, sizeof(history->fnames.src_filename));
     UtAssert_UINT32_EQ(chan->stat.num_cmd_tx, 1);
@@ -940,7 +940,7 @@ void Test_CF_CFDP_TxFile(void)
     UT_SetHandlerFunction(UT_KEY(CF_FindUnusedTransaction), UT_AltHandler_GenericPointerReturn, txn);
     UT_SetHandlerFunction(UT_KEY(CF_CList_Pop), UT_AltHandler_GenericPointerReturn, &chunk_wrap.cl_node);
     chan->cs[CF_Direction_TX] = &chunk_wrap.cl_node;
-    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_Class_2, 1, UT_CFDP_CHANNEL_PTR, 0, 1), 0);
+    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_TransferType_Class2, 1, UT_CFDP_CHANNEL_PTR, 0, 1), 0);
     UtAssert_STRINGBUF_EQ(dest, -1, history->fnames.dst_filename, sizeof(history->fnames.dst_filename));
     UtAssert_STRINGBUF_EQ(src, -1, history->fnames.src_filename, sizeof(history->fnames.src_filename));
     UtAssert_UINT32_EQ(chan->stat.num_cmd_tx, 2);
@@ -950,7 +950,7 @@ void Test_CF_CFDP_TxFile(void)
     /* max TX */
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_TX, NULL, &chan, &history, &txn, NULL);
     chan->stat.num_cmd_tx = CF_MAX_COMMANDED_PLAYBACK_FILES_PER_CHAN;
-    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_Class_1, 1, UT_CFDP_CHANNEL_PTR, 0, 1), -1);
+    UtAssert_INT32_EQ(CF_CFDP_TxFile(src, dest, CF_CFDP_TransferType_Class1, 1, UT_CFDP_CHANNEL_PTR, 0, 1), -1);
     UT_CF_AssertEventID(CF_CFDP_MAX_CMD_TX_ERR_EID);
     /* rejected before initiation, so the count must remain at the 2 from the prior cases */
     UtAssert_UINT32_EQ(chan->stat.counters.sent.files_started, 2);
@@ -996,7 +996,7 @@ void Test_CF_CFDP_PlaybackDir(void)
     UT_CFDP_SetupBasicTestState(UT_CF_Setup_NONE, NULL, &chan, NULL, NULL, NULL);
     pb = &chan->stat.playback[0];
     memset(pb, 0, sizeof(*pb));
-    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_Class_1, 1, chan, 0, 1), 0);
+    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_TransferType_Class1, 1, chan, 0, 1), 0);
     UtAssert_STRINGBUF_EQ(dest, -1, pb->fnames.dst_filename, sizeof(pb->fnames.dst_filename));
     UtAssert_STRINGBUF_EQ(src, -1, pb->fnames.src_filename, sizeof(pb->fnames.src_filename));
     UtAssert_BOOL_TRUE(pb->diropen);
@@ -1005,7 +1005,7 @@ void Test_CF_CFDP_PlaybackDir(void)
     /* OS_DirectoryOpen fail */
     memset(pb, 0, sizeof(*pb));
     UT_SetDeferredRetcode(UT_KEY(OS_DirectoryOpen), 1, OS_ERROR);
-    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_Class_1, 1, chan, 0, 1), -1);
+    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_TransferType_Class1, 1, chan, 0, 1), -1);
     UT_CF_AssertEventID(CF_CFDP_OPENDIR_ERR_EID);
 
     /* no non-busy entries */
@@ -1015,7 +1015,7 @@ void Test_CF_CFDP_PlaybackDir(void)
         pb       = &chan->stat.playback[i];
         pb->busy = true;
     }
-    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_Class_1, 1, chan, 0, 1), -1);
+    UtAssert_INT32_EQ(CF_CFDP_PlaybackDir(src, dest, CF_CFDP_TransferType_Class1, 1, chan, 0, 1), -1);
     UT_CF_AssertEventID(CF_CFDP_DIR_SLOT_ERR_EID);
 }
 

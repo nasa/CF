@@ -42,7 +42,7 @@ typedef struct CF_PollDir
     uint32 interval_sec; /**< \brief number of seconds to wait before trying a new directory */
 
     uint8                priority;   /**< \brief priority to use when placing transactions on the pending queue */
-    CF_CFDP_Class_Enum_t cfdp_class; /**< \brief the CFDP class to send */
+    CF_CFDP_TransferType_Enum_t cfdp_class; /**< \brief the CFDP class to send */
     CF_EntityId_t        dest_eid;   /**< \brief destination entity id */
 
     char src_dir[CF_FILENAME_MAX_PATH]; /**< \brief path to source dir */
@@ -89,8 +89,8 @@ typedef struct CF_ChannelConfig
 /*
  * Preserve compatibility with table definitions that specify the class using these terms
  */
-#define CF_CFDP_CLASS_1 CF_CFDP_Class_1
-#define CF_CFDP_CLASS_2 CF_CFDP_Class_2
+#define CF_CFDP_CLASS_1 CF_CFDP_TransferType_Class1
+#define CF_CFDP_CLASS_2 CF_CFDP_TransferType_Class2
 
 #endif
 

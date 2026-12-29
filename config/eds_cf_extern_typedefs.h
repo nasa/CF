@@ -48,9 +48,9 @@ enum
 typedef EdsDataType_CF_EntityId_t       CF_EntityId_t;
 typedef EdsDataType_CF_TransactionSeq_t CF_TransactionSeq_t;
 
-typedef enum EdsEnum_CF_QueueIdx       CF_QueueIdx_t;
-typedef enum EdsEnum_CF_CFDP_Class     CF_CFDP_Class_t;
-typedef enum EdsEnum_CF_GetSet_ValueID CF_GetSet_ValueID_t;
+typedef enum EdsEnum_CF_QueueIdx          CF_QueueIdx_t;
+typedef enum EdsEnum_CF_CFDP_TransferType CF_CFDP_Class_t;
+typedef enum EdsEnum_CF_GetSet_ValueID    CF_GetSet_ValueID_t;
 
 typedef EdsDataType_CF_PollIdxSelect_t CF_PollIdxSelect_t;
 typedef EdsDataType_CF_ChannelSelect_t CF_ChannelSelect_t;
